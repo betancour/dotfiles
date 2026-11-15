@@ -30,7 +30,7 @@ format = "([$symbol$branch]($style) )"
 style = "#bb9af7"
 
 [git_status]
-format = "([\\[$all_status$ahead_behind\\]]($style) )"
+format = '([$stashed]($style))'
 ignore_submodules = true
 style = "#e0af68"
 conflicted = "⇕"

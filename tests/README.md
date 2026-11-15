@@ -134,7 +134,7 @@ It must:
 
 - appear for a top-level interactive terminal, login and non-login, Zsh and Bash
 - stay absent for scripts, pipes, nested shells (`SHLVL` greater than 1), and non-interactive terminals
-- run red, orange, yellow, green, cyan, blue, purple, then a white break, then the same sequence, then a near-black close
+- start black, then white, run red, orange, yellow, green, cyan, blue, purple, insert black, repeat the rainbow, and close on black
 - end that line with an SGR reset (`ESC [ 0 m`)
 
 Truecolor cells are compared to `banner.24`. A refactor that prints the same cells still passes. A different hue fails even if the baseline is rewritten, because the shape check is separate from the snapshot. `COLORTERM=truecolor` selects 24-bit. `TERM=xterm-256color` with no color hint selects 256-color. `TERM=xterm` selects 16-color. `TERM_PROGRAM=iTerm.app` selects 24-bit even when `TERM` is `xterm`.

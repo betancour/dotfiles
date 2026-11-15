@@ -66,24 +66,31 @@ def _hue_name(cell: str) -> str:
 
 
 def _check_shape(kind: str, cells: list[str]) -> str | None:
-    if len(cells) != 16:
-        return f"expected 16 color cells, found {len(cells)}: {','.join(cells)}"
-    if cells[0:7] != cells[8:15]:
-        return "the rainbow does not repeat after the white break"
+    if len(cells) != 18:
+        return f"expected 18 color cells, found {len(cells)}: {','.join(cells)}"
     if kind == "24":
         names = [_hue_name(cell) for cell in cells]
         expected = [
-            "red", "orange", "yellow", "green", "cyan", "blue", "purple", "white",
-            "red", "orange", "yellow", "green", "cyan", "blue", "purple", "black",
+            "black", "white", "red", "orange", "yellow", "green", "cyan", "blue",
+            "purple", "black", "red", "orange", "yellow", "green", "cyan", "blue",
+            "purple", "black",
         ]
         if names != expected:
             return "hue order is " + ",".join(names)
     elif kind == "256":
-        if cells[7] != "231" or cells[15] != "16":
-            return f"256-color break/close is {cells[7]} / {cells[15]}"
+        expected = [
+            "16", "231", "196", "208", "220", "46", "43", "33", "93",
+            "16", "196", "208", "220", "46", "43", "33", "93", "16",
+        ]
+        if cells != expected:
+            return "256-color order is " + ",".join(cells)
     else:
-        if cells[7] != "107" or cells[15] != "40":
-            return f"16-color break/close is {cells[7]} / {cells[15]}"
+        expected = [
+            "40", "107", "41", "43", "103", "42", "46", "44", "45",
+            "40", "41", "43", "103", "42", "46", "44", "45", "40",
+        ]
+        if cells != expected:
+            return "16-color order is " + ",".join(cells)
     return None
 
 

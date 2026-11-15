@@ -92,8 +92,8 @@ dotfiles_center_text() {
 }
 
 # Chromatic displacement ribbon.
-# Cruz-Diez: red → orange → yellow → green → cyan → blue → purple,
-# a white break, the sequence again, then a near-black close.
+# Cruz-Diez: black and white lead-in, then two rainbow sequences separated
+# and closed by black.
 # Truecolor when the terminal can do it; 256- and 16-color otherwise.
 # TTY only. One printf, no subprocess.
 _dotfiles_color_ribbon() {
@@ -119,6 +119,8 @@ _dotfiles_color_ribbon() {
 
     if [ "$_df_depth" -eq 24 ]; then
         printf '%b' \
+            '\e[48;2;5;5;5m  '\
+            '\e[48;2;255;255;255m  '\
             '\e[48;2;220;35;45m  '\
             '\e[48;2;255;110;20m  '\
             '\e[48;2;255;205;20m  '\
@@ -126,7 +128,7 @@ _dotfiles_color_ribbon() {
             '\e[48;2;20;190;180m  '\
             '\e[48;2;20;105;220m  '\
             '\e[48;2;110;45;190m  '\
-            '\e[48;2;255;255;255m  '\
+            '\e[48;2;5;5;5m  '\
             '\e[48;2;220;35;45m  '\
             '\e[48;2;255;110;20m  '\
             '\e[48;2;255;205;20m  '\
@@ -138,6 +140,8 @@ _dotfiles_color_ribbon() {
             '\e[0m'
     elif [ "$_df_depth" -eq 256 ]; then
         printf '%b' \
+            '\e[48;5;16m  '\
+            '\e[48;5;231m  '\
             '\e[48;5;196m  '\
             '\e[48;5;208m  '\
             '\e[48;5;220m  '\
@@ -145,7 +149,7 @@ _dotfiles_color_ribbon() {
             '\e[48;5;43m  '\
             '\e[48;5;33m  '\
             '\e[48;5;93m  '\
-            '\e[48;5;231m  '\
+            '\e[48;5;16m  '\
             '\e[48;5;196m  '\
             '\e[48;5;208m  '\
             '\e[48;5;220m  '\
@@ -157,6 +161,8 @@ _dotfiles_color_ribbon() {
             '\e[0m'
     else
         printf '%b' \
+            '\e[40m  '\
+            '\e[107m  '\
             '\e[41m  '\
             '\e[43m  '\
             '\e[103m  '\
@@ -164,7 +170,7 @@ _dotfiles_color_ribbon() {
             '\e[46m  '\
             '\e[44m  '\
             '\e[45m  '\
-            '\e[107m  '\
+            '\e[40m  '\
             '\e[41m  '\
             '\e[43m  '\
             '\e[103m  '\
