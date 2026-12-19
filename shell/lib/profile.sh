@@ -109,6 +109,7 @@ elif is_linux; then
 fi
 
 # Session identity for logout/cleanup. login.sh's ensure is a no-op once set.
+# shellcheck disable=SC2154  # _df_now_* are set by dotfiles_now (platform.sh)
 if dotfiles_now; then
     export DOTFILES_LOGIN_TIME=$_df_now_clock
     export DOTFILES_LOGIN_EPOCH=$_df_now_epoch

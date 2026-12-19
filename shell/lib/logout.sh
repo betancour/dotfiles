@@ -19,6 +19,7 @@ _session_start=${DOTFILES_LOGIN_TIME:-unknown}
 _session_end=unknown
 _end_epoch=
 _session_duration=unknown
+# shellcheck disable=SC2154  # _df_now_* are set by dotfiles_now (platform.sh)
 if dotfiles_now; then
     _session_end=$_df_now_clock
     _end_epoch=$_df_now_epoch
@@ -67,6 +68,7 @@ if [ -f "${HISTFILE:-}" ] && [ -s "$HISTFILE" ]; then
         dotfiles_secure_history_backup "$_backup"
     fi
     # Keep last 5 backups (ls -t is fine; logout is cold path).
+    # shellcheck disable=SC2012  # names are our own timestamps, never odd characters
     ls -t "$_hist_dir"/history.bak.* 2>/dev/null | tail -n +6 | xargs rm -f 2>/dev/null || true
     unset _hist_dir _backup
 fi
@@ -100,7 +102,8 @@ if [ -t 1 ] && [ "${TERM:-}" != dumb ]; then
         || declare -f _dotfiles_term_colors >/dev/null 2>&1; then
         _dotfiles_term_colors
     else
-        BOLD= GREEN= CYAN= YELLOW= RESET=
+        # shellcheck disable=SC2034  # colours are read by the helpers below
+        BOLD='' GREEN='' CYAN='' YELLOW='' RESET=''
     fi
 
     echo

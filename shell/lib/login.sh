@@ -43,7 +43,7 @@ _dotfiles_term_colors() {
         MAGENTA=$GREEN
         RESET=$'\033[0m'
     else
-        BOLD= DIM= CYAN= GREEN= BLUE= YELLOW= MAGENTA= RESET=
+        BOLD='' DIM='' CYAN='' GREEN='' BLUE='' YELLOW='' MAGENTA='' RESET=''
     fi
 }
 
@@ -195,6 +195,7 @@ dotfiles_ensure_session_start() {
         return 0
     fi
     dotfiles_now || return 0
+    # shellcheck disable=SC2154  # _df_now_* are set by dotfiles_now (platform.sh)
     if [ -z "${DOTFILES_LOGIN_TIME:-}" ]; then
         DOTFILES_LOGIN_TIME=$_df_now_clock
         export DOTFILES_LOGIN_TIME
@@ -423,7 +424,7 @@ dotfiles_shell_ready() {
     elif [ -n "${BASH_VERSION:-}" ] && [ -n "${EPOCHREALTIME:-}" ] \
         && [ -n "${DOTFILES_SHELL_START:-}" ]; then
         # Bash has no float $(( )); one awk for both format branches.
-        _ready=$(AWKPATH= awk -v s="$DOTFILES_SHELL_START" -v e="$EPOCHREALTIME" 'BEGIN {
+        _ready=$(AWKPATH='' awk -v s="$DOTFILES_SHELL_START" -v e="$EPOCHREALTIME" 'BEGIN {
             d = e - s
             if (d < 0) d = 0
             if (d >= 1.0) printf "%.1fs", d

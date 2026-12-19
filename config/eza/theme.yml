@@ -1,0 +1,109 @@
+# Tokyo Night — eza listing theme
+# Same hex values as starship.toml / tmux.conf / alacritty themes/tokyo-night.toml.
+#
+#   ident / files     #c0caf5
+#   keyword / folders #7aa2f7
+#   func / exec       #73daca
+#   param / symlink   #7dcfff
+#   string / image    #9ece6a
+#   const / video     #e0af68
+#   type / document   #a9b1d6
+#   comment / dim     #565f89
+#   punct             #414868
+#   error / archive   #f7768e
+
+colourful: true
+
+filekinds:
+  normal: { foreground: "#c0caf5" }
+  directory: { foreground: "#7aa2f7", is_bold: true }
+  symlink: { foreground: "#7dcfff", is_underline: true }
+  pipe: { foreground: "#e0af68" }
+  block_device: { foreground: "#e0af68", is_bold: true }
+  char_device: { foreground: "#e0af68", is_bold: true }
+  socket: { foreground: "#f7768e", is_bold: true }
+  special: { foreground: "#e0af68" }
+  executable: { foreground: "#73daca", is_bold: true }
+  mount_point: { foreground: "#7aa2f7", is_bold: true, is_underline: true }
+
+perms:
+  user_read: { foreground: "#565f89" }
+  user_write: { foreground: "#c0caf5" }
+  user_execute_file: { foreground: "#73daca", is_bold: true }
+  user_execute_other: { foreground: "#73daca", is_bold: true }
+  group_read: { foreground: "#565f89" }
+  group_write: { foreground: "#c0caf5" }
+  group_execute: { foreground: "#73daca" }
+  other_read: { foreground: "#565f89" }
+  other_write: { foreground: "#c0caf5" }
+  other_execute: { foreground: "#73daca" }
+  special_user_file: { foreground: "#f7768e" }
+  special_other: { foreground: "#f7768e" }
+  attribute: { foreground: "#565f89" }
+
+size:
+  major: { foreground: "#c0caf5", is_bold: true }
+  minor: { foreground: "#565f89" }
+  number_byte: { foreground: "#565f89" }
+  number_kilo: { foreground: "#c0caf5" }
+  number_mega: { foreground: "#e0af68" }
+  number_giga: { foreground: "#f7768e" }
+  number_huge: { foreground: "#73daca" }
+  unit_byte: { foreground: "#565f89" }
+  unit_kilo: { foreground: "#c0caf5" }
+  unit_mega: { foreground: "#e0af68" }
+  unit_giga: { foreground: "#f7768e" }
+  unit_huge: { foreground: "#73daca" }
+
+users:
+  user_you: { foreground: "#c0caf5", is_bold: true }
+  user_root: { foreground: "#1a1b26", background: "#f7768e" }
+  user_other: { foreground: "#565f89" }
+  group_yours: { foreground: "#c0caf5" }
+  group_other: { foreground: "#565f89" }
+  group_root: { foreground: "#1a1b26", background: "#f7768e" }
+
+links:
+  normal: { foreground: "#7dcfff" }
+  multi_link_file: { foreground: "#1a1b26", background: "#e0af68" }
+
+git:
+  new: { foreground: "#c0caf5", is_bold: true }
+  modified: { foreground: "#e0af68" }
+  deleted: { foreground: "#f7768e" }
+  renamed: { foreground: "#7dcfff" }
+  typechange: { foreground: "#73daca" }
+  ignored: { foreground: "#565f89", is_dimmed: true }
+  conflicted: { foreground: "#f7768e", is_bold: true }
+
+git_repo:
+  branch_main: { foreground: "#c0caf5", is_bold: true }
+  branch_other: { foreground: "#e0af68" }
+  git_clean: { foreground: "#c0caf5" }
+  git_dirty: { foreground: "#e0af68", is_bold: true }
+
+file_type:
+  image: { foreground: "#9ece6a" }
+  video: { foreground: "#e0af68", is_bold: true }
+  music: { foreground: "#7dcfff" }
+  lossless: { foreground: "#7dcfff", is_bold: true }
+  crypto: { foreground: "#73daca", is_bold: true }
+  document: { foreground: "#a9b1d6" }
+  compressed: { foreground: "#f7768e" }
+  temp: { foreground: "#565f89", is_dimmed: true }
+  compiled: { foreground: "#94C5A4" }
+  build: { foreground: "#e0af68", is_bold: true, is_underline: true }
+  source: { foreground: "#73daca", is_bold: true }
+
+punctuation: { foreground: "#414868" }
+date: { foreground: "#565f89" }
+inode: { foreground: "#414868" }
+blocks: { foreground: "#414868" }
+header: { foreground: "#7aa2f7", is_bold: true }
+octal: { foreground: "#565f89" }
+flags: { foreground: "#c0caf5" }
+
+symlink_path: { foreground: "#7dcfff" }
+control_char: { foreground: "#f7768e" }
+broken_symlink: { foreground: "#f7768e" }
+broken_path_overlay: { foreground: "#f7768e", is_underline: true }

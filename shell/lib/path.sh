@@ -86,6 +86,12 @@ elif is_linux; then
         /usr/lib/node_modules/npm/bin
 fi
 
+# python.org installer: "Current" follows whichever version is newest, so the
+# installer never needs to append a per-version line to .zprofile again.
+if is_macos; then
+    _dotfiles_path_add /Library/Frameworks/Python.framework/Versions/Current/bin
+fi
+
 _dotfiles_path_add "${BUN_INSTALL:-$HOME/.bun}/bin"
 _dotfiles_path_add "${CARGO_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/cargo}/bin"
 _dotfiles_path_add "$HOME/.cargo/bin"

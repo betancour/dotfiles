@@ -4,6 +4,7 @@
 DOTFILES_HISTORY_LOADED=1
 
 # Patterns for commands that must never be written to history.
+# shellcheck disable=SC2034  # read by zsh/modules/history.zsh and bash history setup
 DOTFILES_HIST_SECRET_PATTERN='(password|PASSWORD|TOKEN|SECRET|API_KEY|api_key|credential|Bearer |AWS_|OPENAI_|GITHUB_TOKEN|DATABASE_PASSWORD|mysql -p|postgres://|redis://)'
 
 # Bash HISTIGNORE (colon-separated globs).

@@ -237,7 +237,8 @@ help() {
         builtin help "$@"
         return
     fi
-    cat <<'EOF'
+    # `command` skips the cat -> bat alias; help must work even if bat is broken.
+    command cat <<'EOF'
 Custom shell functions:
   Directory  mkcd  up  cdf  extract
   Files      findfile  finddir  fsize  backup

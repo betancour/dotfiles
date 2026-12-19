@@ -111,6 +111,9 @@ validate-sh:
 	@bash -n "$(SHELL_CONFIG)/sh/modules/tools.sh"
 	@echo "POSIX sh syntax OK"
 
+# Two ShellCheck passes: the installer is strict POSIX sh; the shared runtime
+# is the Bash/Zsh common dialect, so the zsh-only constructs ShellCheck cannot
+# parse are excluded by code. Any finding fails the target (CI relies on that).
 lint:
 	@if command -v shellcheck >/dev/null 2>&1; then \
 		shellcheck -s sh \
@@ -121,10 +124,11 @@ lint:
 			"$(LIB_DIR)"/*.sh \
 			"$(DOTFILES_DIR)/bootstrap"/*.sh \
 			"$(SHELL_CONFIG)/sh/.profile" \
-			"$(SHELL_CONFIG)/sh/modules/tools.sh"; \
-		echo "Installer ShellCheck OK"; \
-		shellcheck -s bash -e SC2148,SC1091,SC2296,SC2298,SC2139,SC2262,SC2263 \
-			$(SH_LIB_BASH) || true; \
+			"$(SHELL_CONFIG)/sh/modules/tools.sh" \
+		&& echo "Installer ShellCheck OK" \
+		&& shellcheck -s bash -e SC2148,SC1091,SC2296,SC2298,SC2139,SC2262,SC2263 \
+			$(SH_LIB_BASH) \
+		&& echo "Shared runtime ShellCheck OK"; \
 	else \
 		echo "shellcheck not installed — skipping (make install-deps or brew install shellcheck)"; \
 	fi

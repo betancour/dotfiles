@@ -1,6 +1,8 @@
 # bootstrap.sh — shared bootstrap for Bash and Zsh
 # Sourced by every shell entry point. Resolves paths once; keeps startup cheap.
 
+# shellcheck disable=SC2034  # DOTFILES_DIR / DOTFILES_SHELL are read by modules sourced later
+
 # Resolve this file's directory (shell/lib/) and parents.
 # Layout: ~/.dotfiles/shell/{lib,zsh,bash,sh}/  — real repo at ~/.dotfiles
 if [ -n "${ZSH_VERSION:-}" ]; then
@@ -59,8 +61,9 @@ if [ -n "${ZSH_VERSION:-}" ]; then
 elif [ -n "${BASH_VERSION:-}" ]; then
     DOTFILES_SHELL=bash
 else
-    DOTFILES_SHELL=sh
+    DOTFILES_SHELL='sh'
 fi
+
 
 # Source a module exactly once per shell process (marker is never exported).
 dotfiles_source_once() {
