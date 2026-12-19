@@ -144,6 +144,9 @@ export PIPX_BIN_DIR="${HOME}/.local/bin"
 export UV_CACHE_DIR="${XDG_CACHE_HOME}/uv"
 export WORKON_HOME="${XDG_DATA_HOME}/virtualenvs"
 export PYENV_ROOT="${PYENV_ROOT:-$HOME/.pyenv}"
+# Python 3.13+ REPL history (was ~/.python_history).
+export PYTHON_HISTORY="${XDG_STATE_HOME}/python/history"
+[ -d "${XDG_STATE_HOME}/python" ] || mkdir -p "${XDG_STATE_HOME}/python"
 
 # Rust
 export RUSTUP_HOME="${XDG_DATA_HOME}/rustup"

@@ -1,6 +1,5 @@
-# ~/.gitconfig.local — personal Git identity (not tracked in dotfiles)
-# Copy to ~/.gitconfig.local and customize:
-#   cp ~/.dotfiles/git/gitconfig.local.template ~/.gitconfig.local
+# ~/.config/git/config.local — personal Git identity (not tracked in dotfiles)
+# The installer copies this template there; edit the copy.
 
 [user]
     name = Your Name

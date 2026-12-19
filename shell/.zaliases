@@ -1,9 +1,9 @@
-# .zaliases — shared aliases (symlinked to ~/.zaliases)
+# .zaliases — shared aliases (sourced from the repository by every rc file)
 # Sourced by Bash and Zsh via the modular shell entry points.
 # Implementation lives in lib/aliases.sh (common dialect for both shells).
 
 if [ -z "${DOTFILES_LIB_DIR:-}" ]; then
-    # Allow direct sourcing from ~/.zaliases when bootstrap has not run yet.
+    # Allow direct sourcing directly when bootstrap has not run yet.
     if [ -n "${ZSH_VERSION:-}" ]; then
         _df_za_dir="${${(%):-%x}:A:h}"
     elif [ -n "${BASH_VERSION:-}" ]; then

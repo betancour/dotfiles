@@ -83,9 +83,11 @@ df_install_zsh_symlinks() {
     log_step "Installing Zsh configuration (symlinks)"
     df_validate_zsh_config || return 1
     df_install_links zsh
+    # Existing overrides move first, so the template never shadows them.
+    df_migrate_local_files zsh
     df_install_template \
         "${DOTFILES_ROOT}/config/terminal/.zshrc.local.template" \
-        "${HOME}/.zshrc.local"
+        "$(df_link_dest @config/zsh/.zshrc.local)"
     df_manifest_add shell_zsh installed
 }
 
@@ -252,12 +254,13 @@ df_install_shell() {
 df_install_git() {
     log_step "Installing Git configuration"
     df_install_links git
-    df_install_template \
-        "${DOTFILES_ROOT}/git/gitconfig.local.template" \
-        "${HOME}/.gitconfig.local"
-    if [ -f "${HOME}/.gitconfig.local" ] && [ "$DOTFILES_DRY_RUN" != "1" ]; then
-        chmod 600 "${HOME}/.gitconfig.local" 2>/dev/null || true
+    df_migrate_local_files git
+    _df_gl=$(df_link_dest @config/git/config.local)
+    df_install_template "${DOTFILES_ROOT}/git/gitconfig.local.template" "$_df_gl"
+    if [ -f "$_df_gl" ] && [ "$DOTFILES_DRY_RUN" != "1" ]; then
+        chmod 600 "$_df_gl" 2>/dev/null || true
     fi
+    unset _df_gl
     df_manifest_add gitconfig installed
 }
 
@@ -283,6 +286,11 @@ df_install_apps() {
 df_check_alacritty_toml() {
     [ "$DOTFILES_DRY_RUN" = "1" ] && return 0
     df_has_cmd python3 || return 0
+    # tomllib is Python 3.11+; an older system python cannot check anything.
+    python3 -c 'import tomllib' 2>/dev/null || {
+        log_verbose "python3 has no tomllib; skipping Alacritty TOML check"
+        return 0
+    }
     _df_ca_dir="${DOTFILES_ROOT}/config/alacritty"
     [ -d "$_df_ca_dir" ] || return 0
     if python3 - "$_df_ca_dir" <<'PY'

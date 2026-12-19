@@ -922,7 +922,7 @@ df_installer_snapshot() {
 }
 
 df_section_installer() {
-    local home out first second journals_before journals_after
+    local home out first second journals_before journals_after stray
     df_section_begin "Installer idempotency"
     home=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-install.XXXXXX")
     out=$DF_WORK/installer.out
@@ -935,7 +935,12 @@ $(tail -n 15 "$out")"
         return
     fi
     grep -q ', 0 failed' "$out" || df_fail "first install did not report 0 failed links"
-    [ -L "$home/.zshrc" ] || df_fail "first install did not link ~/.zshrc"
+    [ -L "$home/.zshenv" ] || df_fail "first install did not link ~/.zshenv"
+    [ -L "$home/.config/zsh/.zshrc" ] || df_fail "first install did not link ~/.config/zsh/.zshrc"
+    # XDG: the only dotfile a zsh install may put in $HOME is .zshenv (and
+    # the installer's own backup directory).
+    stray=$(ls -A "$home" | grep -vE '^(\.zshenv|\.config|\.cache|\.local|\.dotfiles_backups|Library)$' || true)
+    [ -z "$stray" ] || df_fail "install left non-XDG entries in HOME: $(printf '%s' "$stray" | tr '\n' ' ')"
 
     first=$DF_WORK/installer.snap1
     second=$DF_WORK/installer.snap2
@@ -995,6 +1000,7 @@ df_safety_digests() {
             df_digest "$f"
         done
         df_digest "$HOME/.gitconfig"
+        df_digest "$HOME/.config/git/config"
     } > "$1"
 }
 

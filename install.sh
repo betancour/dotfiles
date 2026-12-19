@@ -336,6 +336,9 @@ df_install_main() {
     fi
     df_install_apps
 
+    # Only now, with every replacement linked, drop the old $HOME links.
+    df_retire_legacy_links
+
     # Summary
     log_step "Summary"
     log_info "Links: ${DF_N_LINKED} created, ${DF_N_UNCHANGED} unchanged, ${DF_N_SKIPPED} skipped, ${DF_N_FAILED} failed"

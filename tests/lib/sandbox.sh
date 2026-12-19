@@ -54,13 +54,14 @@ sb_create() {
 
     ln -s "$DF_ROOT" "$SB_HOME/.dotfiles"
 
+    # Same layout the installer makes: only .zshenv in $HOME; it sets ZDOTDIR
+    # to ~/.config/zsh, where zsh finds the rest.
     ln -s "$DF_ROOT/shell/zsh/.zshenv" "$SB_HOME/.zshenv"
-    ln -s "$DF_ROOT/shell/zsh/.zprofile" "$SB_HOME/.zprofile"
-    ln -s "$DF_ROOT/shell/zsh/.zshrc" "$SB_HOME/.zshrc"
-    ln -s "$DF_ROOT/shell/zsh/.zlogin" "$SB_HOME/.zlogin"
-    ln -s "$DF_ROOT/shell/zsh/.zlogout" "$SB_HOME/.zlogout"
-    ln -s "$DF_ROOT/shell/.zaliases" "$SB_HOME/.zaliases"
-    ln -s "$DF_ROOT/shell/.zfunctions" "$SB_HOME/.zfunctions"
+    mkdir -p "$SB_HOME/.config/zsh"
+    ln -s "$DF_ROOT/shell/zsh/.zprofile" "$SB_HOME/.config/zsh/.zprofile"
+    ln -s "$DF_ROOT/shell/zsh/.zshrc" "$SB_HOME/.config/zsh/.zshrc"
+    ln -s "$DF_ROOT/shell/zsh/.zlogin" "$SB_HOME/.config/zsh/.zlogin"
+    ln -s "$DF_ROOT/shell/zsh/.zlogout" "$SB_HOME/.config/zsh/.zlogout"
 
     ln -s "$DF_ROOT/shell/bash/.bash_env" "$SB_HOME/.bash_env"
     ln -s "$DF_ROOT/shell/bash/.bash_profile" "$SB_HOME/.bash_profile"

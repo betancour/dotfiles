@@ -8,7 +8,7 @@ source "${DOTFILES_LIB_DIR}/history.sh"
 
 _df_hist_dir="${XDG_STATE_HOME:-$HOME/.local/state}/zsh"
 _df_hist_file="${_df_hist_dir}/history"
-_df_hist_legacy="${ZDOTDIR:-$HOME}/.zsh_history"
+_df_hist_legacy="$HOME/.zsh_history"
 _df_hist_stamp="${_df_hist_dir}/history.migrated"
 
 [[ -d $_df_hist_dir ]] || mkdir -p "$_df_hist_dir"
