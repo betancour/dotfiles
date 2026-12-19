@@ -745,6 +745,21 @@ df_section_launchctl() {
     grep -q '^setenv PATH ' "$DF_WORK/lc.after-login1" || df_fail "first login did not setenv PATH"
     grep -q '^setenv EDITOR ' "$DF_WORK/lc.after-login1" || df_fail "first login did not setenv EDITOR"
     grep -q '^setenv LANG ' "$DF_WORK/lc.after-login1" || df_fail "first login did not setenv LANG"
+
+    # What GUI apps inherit is our managed PATH, never a directory that only
+    # this terminal's parent process happened to add (a tool's temporary shim
+    # directory, for instance).
+    sb_create
+    sb_env_defaults
+    SB_SHELL_BIN=$DF_ZSH
+    SB_EXTRA="PATH=/usr/bin:/bin:/usr/sbin:/sbin:$SB_ROOT/transient-shim"
+    df_capture lc_t pipe "$DF_ZSH" -l -i -c exit
+    df_pipe_ok lc_t "login with a transient directory on PATH"
+    if ! grep -q '^setenv PATH ' "$SB_LOG"; then
+        df_fail "login with a transient PATH entry did not setenv PATH"
+    elif grep '^setenv PATH ' "$SB_LOG" | grep -q 'transient-shim'; then
+        df_fail "launchctl PATH published an inherited, unmanaged directory" "no transient-shim" "$(grep '^setenv PATH ' "$SB_LOG")"
+    fi
     sb_destroy
     df_section_end
 }

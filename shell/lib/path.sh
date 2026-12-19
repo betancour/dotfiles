@@ -161,6 +161,13 @@ fi
 
 _dotfiles_path_add "${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/shims"
 
+# What macOS GUI apps (launchctl) and systemd user services should see: our
+# priority list plus the system directories. Not the inherited PATH, which may
+# hold a transient directory from whatever tool started this terminal. Plain
+# (unexported) variable, read by profile.sh in the same shell.
+# shellcheck disable=SC2034
+DOTFILES_PATH_PUBLISH="${_DF_PATH_FRONT}:/usr/bin:/bin:/usr/sbin:/sbin"
+
 # Merge: priority list, then whatever PATH already contained, skipping dupes
 # and empty components (a leading colon from path_helper must not survive).
 _df_new=

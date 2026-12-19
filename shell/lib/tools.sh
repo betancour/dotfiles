@@ -7,8 +7,10 @@ DOTFILES_TOOLS_LOADED=1
 . "${DOTFILES_LIB_DIR}/platform.sh"
 
 # Source a generated init script, regenerating when the binary is newer.
-# Usage: _dotfiles_eval_cached <cache-key> <cmd> [args...]
+# Usage: [_DF_EVAL_SED=<sed expression>] _dotfiles_eval_cached <cache-key> <cmd> [args...]
 # Example: _dotfiles_eval_cached zoxide_init zoxide init zsh
+# _DF_EVAL_SED, when set, post-processes the generated script once, at cache
+# time, so a fix-up costs nothing on later startups.
 _dotfiles_eval_cached() {
     _df_key=$1
     shift
@@ -26,7 +28,7 @@ _dotfiles_eval_cached() {
         return 0
     fi
     mkdir -p "$_df_cache_dir" 2>/dev/null || true
-    if "$@" >"$_df_cache" 2>/dev/null && [ -s "$_df_cache" ]; then
+    if "$@" 2>/dev/null | sed -e "${_DF_EVAL_SED:-}" >"$_df_cache" && [ -s "$_df_cache" ]; then
         # shellcheck source=/dev/null
         . "$_df_cache"
         unset _df_key _df_bin _df_cache_dir _df_cache

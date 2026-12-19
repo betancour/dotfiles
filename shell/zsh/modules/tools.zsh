@@ -29,8 +29,12 @@ fi
 _dotfiles_eval_cached zoxide_init zoxide init zsh || true
 _dotfiles_eval_cached direnv_hook direnv hook zsh || true
 # Starship refuses dumb terminals (scp, emacs, `zsh -c`); keep native prompt.
+# Its init script computes PROMPT2 (the "continuation" prompt) with a command
+# substitution, which forks starship on every shell start (~5 ms). Single quotes
+# defer that to the moment a continuation prompt is actually displayed.
 if [[ "${TERM:-}" != dumb ]]; then
-    _dotfiles_eval_cached starship_init starship init zsh || true
+    _DF_EVAL_SED='s|^PROMPT2="\$(\(.*\))"$|PROMPT2='"'"'$(\1)'"'"'|' \
+        _dotfiles_eval_cached starship_init starship init zsh || true
 fi
 
 # NVM: .nvmrc on directory change (Zsh chpwd hook)
@@ -44,10 +48,16 @@ if [[ -n "${NVM_DIR:-}" && -d "$NVM_DIR" ]]; then
     add-zsh-hook chpwd _dotfiles_load_nvmrc
 fi
 
-# Kubectl completion (generated once; reused until kubectl is newer).
-# Checked here so non-login interactive shells get it too.
+# Kubectl completion is large, so it loads on the first Tab after `kubectl `
+# (same pattern as bun in .zshrc). The generated script is cached until kubectl
+# itself is newer. Checked here so non-login interactive shells get it too.
 if command -v kubectl >/dev/null 2>&1; then
-    _dotfiles_eval_cached kubectl_comp kubectl completion zsh || true
+    _kubectl() {
+        unfunction _kubectl
+        _dotfiles_eval_cached kubectl_comp kubectl completion zsh || return 1
+        _kubectl "$@"
+    }
+    compdef _kubectl kubectl 2>/dev/null || true
 fi
 
 # GRC colorizer (first match only)

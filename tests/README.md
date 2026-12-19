@@ -99,10 +99,10 @@ maximum:    ...
 
 A sample fails only when the new median is greater than both:
 
-- baseline median × `DOTFILES_TEST_PERF_RATIO` (default `1.5`)
-- baseline median + `DOTFILES_TEST_PERF_SLACK_MS` (default `25`)
+- baseline median × `DOTFILES_TEST_PERF_RATIO` (default `1.3`)
+- baseline median + `DOTFILES_TEST_PERF_SLACK_MS` (default `10`)
 
-That is `max(baseline × ratio, baseline + slack)`. A few milliseconds of noise stays under the slack. A 50% slowdown does not.
+That is `max(baseline × ratio, baseline + slack)`. A few milliseconds of noise stays under the slack. A 30% slowdown does not.
 
 Timed commands:
 
@@ -121,8 +121,8 @@ Override the knobs without editing the suite:
 
 ```sh
 DOTFILES_TEST_ITERS=10 \
-DOTFILES_TEST_PERF_RATIO=1.5 \
-DOTFILES_TEST_PERF_SLACK_MS=25 \
+DOTFILES_TEST_PERF_RATIO=1.3 \
+DOTFILES_TEST_PERF_SLACK_MS=10 \
 ./tests/run.sh
 ```
 
