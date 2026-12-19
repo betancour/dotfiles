@@ -4,6 +4,13 @@
 # Active backup directory for this install run (set by df_ensure_backup_dir).
 DF_BACKUP_DIR=
 
+# Outcome counters for df_link_file; install.sh prints them in its summary and
+# exits non-zero when DF_N_FAILED is not 0.
+DF_N_LINKED=0
+DF_N_UNCHANGED=0
+DF_N_SKIPPED=0
+DF_N_FAILED=0
+
 df_ensure_backup_dir() {
     if [ -n "$DF_BACKUP_DIR" ] && [ -d "$DF_BACKUP_DIR" ]; then
         return 0
@@ -61,7 +68,8 @@ df_backup_path() {
 #       * --yes: backup + replace (after implicit confirm)
 #       * interactive: confirm
 #       * non-interactive without force: skip with warning
-# Returns 0 on success/skip-ok, 1 on hard failure.
+# Returns 0 on success/skip-ok, 1 on hard failure. Every outcome also bumps one
+# of the DF_N_* counters, so a skipped or failed link can never go unreported.
 df_link_file() {
     _df_src=$1
     _df_dest=$2
@@ -69,6 +77,7 @@ df_link_file() {
 
     if [ ! -e "$_df_src" ] && [ ! -L "$_df_src" ]; then
         log_error "Missing source: $_df_src"
+        DF_N_FAILED=$((DF_N_FAILED + 1))
         unset _df_src _df_dest _df_bak_path
         return 1
     fi
@@ -81,7 +90,7 @@ df_link_file() {
         # Compare both raw and realpath forms.
         if [ "$_df_cur" = "$_df_src" ] || [ "$_df_cur" = "$_df_src_abs" ]; then
             log_verbose "unchanged: $_df_dest"
-            log_info "unchanged: $_df_dest"
+            DF_N_UNCHANGED=$((DF_N_UNCHANGED + 1))
             unset _df_src _df_dest _df_bak_path _df_src_abs _df_cur
             return 0
         fi
@@ -89,7 +98,8 @@ df_link_file() {
         if [ -e "$_df_cur" ]; then
             _df_cur_abs=$(df_realpath "$_df_cur" 2>/dev/null || echo "$_df_cur")
             if [ "$_df_cur_abs" = "$_df_src_abs" ]; then
-                log_info "unchanged: $_df_dest"
+                log_verbose "unchanged: $_df_dest"
+                DF_N_UNCHANGED=$((DF_N_UNCHANGED + 1))
                 unset _df_src _df_dest _df_bak_path _df_src_abs _df_cur _df_cur_abs
                 return 0
             fi
@@ -97,6 +107,7 @@ df_link_file() {
         fi
         if ! df_should_replace "$_df_dest"; then
             log_warn "Skipping existing symlink: $_df_dest (use --force to replace)"
+            DF_N_SKIPPED=$((DF_N_SKIPPED + 1))
             unset _df_src _df_dest _df_bak_path _df_src_abs _df_cur
             return 0
         fi
@@ -107,6 +118,7 @@ df_link_file() {
     elif [ -e "$_df_dest" ]; then
         if ! df_should_replace "$_df_dest"; then
             log_warn "Skipping existing file: $_df_dest (use --force or --append)"
+            DF_N_SKIPPED=$((DF_N_SKIPPED + 1))
             unset _df_src _df_dest _df_bak_path _df_src_abs
             return 0
         fi
@@ -124,6 +136,7 @@ df_link_file() {
         else
             mkdir -p "$_df_parent" || {
                 log_error "Cannot create parent: $_df_parent"
+                DF_N_FAILED=$((DF_N_FAILED + 1))
                 unset _df_src _df_dest _df_bak_path _df_src_abs _df_parent
                 return 1
             }
@@ -139,6 +152,7 @@ df_link_file() {
 
     ln -s "$_df_src_abs" "$_df_dest" || {
         log_error "Failed to link $_df_dest -> $_df_src_abs"
+        DF_N_FAILED=$((DF_N_FAILED + 1))
         # Best-effort restore
         if [ -n "$_df_bak_path" ] && [ -e "$_df_bak_path" ]; then
             mv "$_df_bak_path" "$_df_dest" 2>/dev/null || true
@@ -152,6 +166,7 @@ df_link_file() {
     if [ "$DOTFILES_DRY_RUN" != "1" ]; then
         printf '%s\n' "$_df_dest" >>"${DOTFILES_STATE_DIR}/symlinks.list"
     fi
+    DF_N_LINKED=$((DF_N_LINKED + 1))
     log_success "$(basename "$_df_dest") -> $_df_src_abs"
     unset _df_src _df_dest _df_bak_path _df_src_abs _df_cur _df_parent
     return 0

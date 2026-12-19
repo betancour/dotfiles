@@ -155,6 +155,28 @@ df_deps_install_list() {
     unset _df_label _df_list _df_missing _df_pkgs _df_still
 }
 
+# macOS: install everything in the Brewfile that is missing. The Brewfile is
+# the one reviewed package list; --no-optional reaches it via the environment.
+df_brew_bundle() {
+    _df_bb_file="${DOTFILES_ROOT}/Brewfile"
+    if [ "$DOTFILES_DRY_RUN" = "1" ]; then
+        log_dry "Would run: brew bundle --file=$_df_bb_file"
+        DOTFILES_WITH_OPTIONAL="$DOTFILES_WITH_OPTIONAL" \
+            brew bundle check --file="$_df_bb_file" --verbose 2>&1 | sed 's/^/    /' || true
+        unset _df_bb_file
+        return 0
+    fi
+    log_info "Installing Brewfile packages..."
+    if DOTFILES_WITH_OPTIONAL="$DOTFILES_WITH_OPTIONAL" \
+        brew bundle --file="$_df_bb_file" --no-upgrade; then
+        df_journal_record "package|brew|Brewfile"
+        log_success "Brewfile satisfied"
+    else
+        log_warn "brew bundle reported problems (aliases fall back where possible)"
+    fi
+    unset _df_bb_file
+}
+
 # Full dependency installation pipeline.
 df_install_dependencies() {
     if [ "$DOTFILES_SKIP_DEPS" = "1" ]; then
@@ -180,6 +202,12 @@ df_install_dependencies() {
     if [ "$DF_PKG_MANAGER" != "brew" ] && [ "$DF_IS_ROOT" != "1" ] && [ "$DF_HAS_SUDO" != "1" ]; then
         log_warn "No privileges for system package installs; skipping deps"
         log_warn "Re-run with sudo-capable user or install packages manually"
+        return 0
+    fi
+
+    if [ "$DF_PKG_MANAGER" = "brew" ] && [ -f "${DOTFILES_ROOT}/Brewfile" ]; then
+        df_brew_bundle
+        df_verify_dependencies
         return 0
     fi
 

@@ -131,6 +131,7 @@ else
     df_section_perf
 fi
 
+df_section_installer
 df_section_isolation
 
 if [ -s "$DF_WORK/summary" ]; then

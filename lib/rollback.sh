@@ -9,11 +9,20 @@
 #   package|<pkg_manager>|<package_name>
 #   copy|<dest>|<src>
 
+# The journal is created lazily, by the first df_journal_record of a run.
+# An install that changes nothing therefore leaves the previous journal (the one
+# that describes what actually exists in $HOME) in place instead of rotating it
+# away for an empty one.
+DF_JOURNAL_STARTED=0
+
 df_journal_init() {
     df_init_state_dirs
-    if [ "$DOTFILES_DRY_RUN" = "1" ]; then
-        return 0
-    fi
+    DF_JOURNAL_STARTED=0
+}
+
+df_journal_start() {
+    [ "$DF_JOURNAL_STARTED" = 1 ] && return 0
+    DF_JOURNAL_STARTED=1
     # Rotate previous journal.
     if [ -f "$DOTFILES_JOURNAL" ]; then
         mv "$DOTFILES_JOURNAL" "${DOTFILES_JOURNAL}.$(df_timestamp)" 2>/dev/null || true
@@ -27,6 +36,7 @@ df_journal_record() {
         return 0
     fi
     df_init_state_dirs
+    df_journal_start
     # shellcheck disable=SC2145
     printf '%s\n' "$*" >>"$DOTFILES_JOURNAL"
 }
@@ -35,6 +45,15 @@ df_journal_record() {
 df_rollback() {
     _df_reason=${1:-installation failure}
     log_warn "Rolling back changes ($_df_reason)..."
+
+    # The journal is lazy (see df_journal_start). If this run never recorded
+    # anything, the file on disk belongs to an earlier, good install and must
+    # not be undone. Only `uninstall` deliberately rolls back an old journal.
+    if [ "$_df_reason" != "uninstall" ] && [ "$DF_JOURNAL_STARTED" != 1 ]; then
+        log_warn "Nothing recorded in this run; nothing to roll back"
+        unset _df_reason
+        return 0
+    fi
 
     if [ ! -f "$DOTFILES_JOURNAL" ]; then
         log_warn "No journal found; nothing to roll back"

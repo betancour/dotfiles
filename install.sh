@@ -50,6 +50,8 @@ export DOTFILES_ROOT
 # shellcheck disable=SC1091
 . "${DOTFILES_ROOT}/lib/symlink.sh"
 # shellcheck disable=SC1091
+. "${DOTFILES_ROOT}/lib/links.sh"
+# shellcheck disable=SC1091
 . "${DOTFILES_ROOT}/lib/managed.sh"
 # shellcheck disable=SC1091
 . "${DOTFILES_ROOT}/lib/package.sh"
@@ -324,31 +326,36 @@ df_install_main() {
         die "Shell configuration install failed"
     }
 
-    # Ancillary configs
+    # Ancillary configs. Each step counts its own failures (DF_N_FAILED); none
+    # of them is allowed to hide an error behind `|| true`.
     if [ "$SKIP_GIT" != "1" ]; then
-        df_install_git || log_warn "Git config install had issues"
+        df_install_git
     fi
     if [ "$SKIP_VIM" != "1" ]; then
-        df_install_vim || log_warn "Vim config install had issues"
+        df_install_vim
     fi
-    df_install_starship_config || true
-    df_install_alacritty_config || true
-    df_install_eza_config || true
-    df_install_tmux_config || true
-    df_install_zellij_config || true
-    df_install_waybar_config || true
-    df_install_grok_config || true
-    df_install_nvim_overlay || true
+    df_install_apps
 
     # Summary
     log_step "Summary"
+    log_info "Links: ${DF_N_LINKED} created, ${DF_N_UNCHANGED} unchanged, ${DF_N_SKIPPED} skipped, ${DF_N_FAILED} failed"
     if [ -n "${DF_BACKUP_DIR:-}" ] && [ -d "${DF_BACKUP_DIR:-}" ]; then
         log_warn "Backups: $DF_BACKUP_DIR"
     fi
     log_info "Manifest: $DOTFILES_MANIFEST"
     log_info "Journal:  $DOTFILES_JOURNAL"
     log_info "Log:      $DOTFILES_LOG_FILE"
-    log_success "Installation complete"
+    if [ "$DF_N_FAILED" -gt 0 ]; then
+        # Failed links are reported, not rolled back: what did link is fine.
+        INSTALL_FAILED=1
+        log_error "Installation finished with ${DF_N_FAILED} failed link(s) (see messages above)"
+        return 1
+    fi
+    if [ "$DF_N_SKIPPED" -gt 0 ]; then
+        log_warn "Installation complete, but ${DF_N_SKIPPED} existing path(s) were left alone (re-run with --force to replace them after a backup)"
+    else
+        log_success "Installation complete"
+    fi
     log_info "Restart your shell: exec \"\${SHELL:-/bin/sh}\" -l"
 }
 
@@ -367,10 +374,14 @@ main() {
     # shellcheck disable=SC3040
     set -o pipefail 2>/dev/null || true
 
-    df_install_main
+    _df_status=0
+    df_install_main || _df_status=$?
 
-    # Clear EXIT trap on success so we don't roll back.
+    # Clear the EXIT trap so a reported failure does not trigger a rollback.
     trap - EXIT
+    if [ "$_df_status" -ne 0 ]; then
+        exit "$_df_status"
+    fi
     INSTALL_FAILED=0
 }
 

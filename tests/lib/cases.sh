@@ -212,12 +212,24 @@ df_section_repository() {
         tests/run.sh tests/README.md tests/lib/probe.sh tests/lib/harness.sh tests/lib/sandbox.sh \
         tests/lib/invoke.sh tests/lib/baseline.sh tests/lib/cases.sh tests/lib/pty_run.py \
         tests/lib/banner.py tests/fixtures/bin/launchctl tests/fixtures/bin/systemctl \
-        tests/fixtures/bin/fail-tool tests/hooks/pre-commit
+        tests/fixtures/bin/fail-tool tests/hooks/pre-commit lib/links.sh Brewfile
     do
         if [ ! -f "$DF_ROOT/$f" ]; then
             df_fail "Missing $f"
         fi
     done
+    # Every row of the installer's link table must point at something that
+    # exists. A row whose source was deleted would otherwise only surface when
+    # someone next runs the installer.
+    local group src dest plat
+    while IFS='|' read -r group src dest plat; do
+        case $group in '' | '#'*) continue ;; esac
+        if [ ! -e "$DF_ROOT/$src" ]; then
+            df_fail "lib/links.sh lists a source that does not exist: $src"
+        fi
+    done <<EOF_TABLE
+$(. "$DF_ROOT/lib/links.sh" && df_link_table)
+EOF_TABLE
     df_section_end
 }
 
@@ -885,6 +897,66 @@ df_section_perf() {
         df_perf_report_one bash_l_pipe "bash --login -i pipe" || true
     fi
     sb_destroy
+    df_section_end
+}
+
+# The installer is a contract too: into an empty HOME it links everything and
+# reports no failure, and running it again changes nothing at all.
+df_installer_run() {
+    # $1 = throwaway HOME. DOTFILES_CANONICAL_HOME lets the repo under test
+    # stand in for ~/.dotfiles, so nothing here touches the real home.
+    env -i HOME="$1" PATH=/usr/bin:/bin:/usr/sbin:/sbin TERM=dumb LANG=en_US.UTF-8 \
+        DOTFILES_CANONICAL_HOME="$DF_ROOT" \
+        sh "$DF_ROOT/install.sh" --yes --skip-deps zsh
+}
+
+# Everything an install can change in HOME, except the installer's own log
+# directory: file list, symlink targets, file checksums.
+df_installer_snapshot() {
+    (
+        cd "$1" || exit 1
+        find . -path ./.local/state/dotfiles -prune -o -print | LC_ALL=C sort
+        find . -path ./.local/state/dotfiles -prune -o -type l -exec sh -c 'printf "%s -> %s\n" "$1" "$(readlink "$1")"' _ {} \; | LC_ALL=C sort
+        find . -path ./.local/state/dotfiles -prune -o -type f -exec cksum {} \; | LC_ALL=C sort
+    )
+}
+
+df_section_installer() {
+    local home out first second journals_before journals_after
+    df_section_begin "Installer idempotency"
+    home=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-install.XXXXXX")
+    out=$DF_WORK/installer.out
+
+    if ! df_installer_run "$home" > "$out" 2>&1; then
+        df_fail "first install into an empty HOME failed:
+$(tail -n 15 "$out")"
+        rm -rf "$home"
+        df_section_end
+        return
+    fi
+    grep -q ', 0 failed' "$out" || df_fail "first install did not report 0 failed links"
+    [ -L "$home/.zshrc" ] || df_fail "first install did not link ~/.zshrc"
+
+    first=$DF_WORK/installer.snap1
+    second=$DF_WORK/installer.snap2
+    df_installer_snapshot "$home" > "$first"
+    journals_before=$(ls "$home/.local/state/dotfiles" | grep -c '^install.journal' || true)
+
+    if ! df_installer_run "$home" > "$out" 2>&1; then
+        df_fail "second install failed:
+$(tail -n 15 "$out")"
+    fi
+    df_installer_snapshot "$home" > "$second"
+    journals_after=$(ls "$home/.local/state/dotfiles" | grep -c '^install.journal' || true)
+
+    grep -q '0 created' "$out" || df_fail "second install created something: $(grep 'Links:' "$out")"
+    if ! diff -q "$first" "$second" > /dev/null; then
+        df_fail "second install changed HOME:
+$(diff -u "$first" "$second" | head -n 30)"
+    fi
+    df_expect "$journals_after" "$journals_before" "second install left no new journal"
+
+    rm -rf "$home"
     df_section_end
 }
 
