@@ -84,10 +84,6 @@ sb_create() {
     sb_link "$HOME/bin" "$SB_HOME/bin"
     sb_link "$HOME/.oh-my-zsh" "$SB_HOME/.oh-my-zsh"
     sb_link "$HOME/.local/share/mise" "$SB_HOME/.local/share/mise"
-    if [ -d "$HOME/.grok/bin" ]; then
-        mkdir -p "$SB_HOME/.grok"
-        ln -s "$HOME/.grok/bin" "$SB_HOME/.grok/bin"
-    fi
     sb_link_bins "$HOME/.local/bin" "$SB_HOME/.local/bin"
 
     # ~/.local/bin is first on PATH, so these stand-ins win over the system tools.

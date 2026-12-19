@@ -50,7 +50,6 @@ Example home links after install:
 ~/.config/starship.toml   → ~/.dotfiles/config/starship/starship.toml
 ~/.config/tmux/tmux.conf  → ~/.dotfiles/config/tmux/tmux.conf
 ~/.config/zellij          → ~/.dotfiles/config/zellij
-~/.grok/config.toml       → ~/.dotfiles/config/grok/config.toml
 ```
 
 The complete list is one table, [`lib/links.sh`](lib/links.sh). The installer, the uninstaller and a test all read it.
@@ -61,7 +60,7 @@ Configuration lives under `~/.config`, state (history, viminfo) under `~/.local/
 
 Third-party installers that append to `~/.zshrc` or `~/.zprofile` now write files zsh no longer reads. That is intended; the PATH entries they add are already managed in `shell/lib/path.sh`.
 
-Grok credentials stay in `~/.grok/auth.json` and are never tracked. `~/.config/nvim` is a LazyVim tree; the installer links overlay files (Tokyo Night colorscheme, statusline, harpoon, …) into it.
+`~/.config/nvim` is a LazyVim tree; the installer links overlay files (Tokyo Night colorscheme, statusline, harpoon, …) into it.
 
 ## What the installer does
 
@@ -72,7 +71,7 @@ Grok credentials stay in `~/.grok/auth.json` and are never tracked. `~/.config/n
 | Repository root | Requires `~/.dotfiles` (physical dir); offers to move if run elsewhere |
 | Dependencies | Installs CLI tools via apt/dnf/yum/pacman/zypper/apk/brew |
 | Shell config | Symlinks entry points (or `--append` managed blocks) |
-| Git / Vim / Starship / Alacritty / tmux / Zellij / Waybar / Grok / Neovim overlay | Config links |
+| Git / Vim / Starship / Alacritty / tmux / Zellij / Waybar / Neovim overlay | Config links |
 | Journal | Records actions for rollback / uninstall |
 
 ### Shell targets
@@ -142,7 +141,6 @@ Removes managed symlinks and managed blocks. Leaves the repository at `~/.dotfil
 ├── config/                    # app configs (XDG-style)
 │   ├── nvim/          # LazyVim overlay (Tokyo Night, harpoon, …)
 │   ├── alacritty/     # Tokyo Night theme (symlink → ~/.config/alacritty)
-│   ├── grok/          # Grok Build config.toml (no credentials)
 │   ├── zellij/
 │   ├── tmux/
 │   ├── starship/

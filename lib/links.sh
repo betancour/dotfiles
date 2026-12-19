@@ -15,10 +15,7 @@
 #                and the repository have drifted apart)
 #   destination  "~/x"       -> $HOME/x
 #                "@config/x" -> ${XDG_CONFIG_HOME:-$HOME/.config}/x
-#   platform     all | macos | linux | when-dir:<dir>
-#                ("when-dir:~/.grok" links the row only if that directory
-#                exists, i.e. the tool is installed; we do not create config
-#                directories for software the machine does not have)
+#   platform     all | macos | linux
 #
 # Needs: logging.sh, common.sh, symlink.sh (df_link_file), detect.sh ($DF_OS).
 
@@ -57,7 +54,6 @@ apps|config/eza|@config/eza|all
 apps|config/tmux/tmux.conf|@config/tmux/tmux.conf|all
 apps|config/zellij|@config/zellij|all
 apps|config/waybar|@config/waybar|all
-apps|config/grok/config.toml|~/.grok/config.toml|when-dir:~/.grok
 
 # Neovim: only our overlay files are linked into the LazyVim tree the user
 # owns (init.lua and lazy-lock.json are never touched).
@@ -88,7 +84,6 @@ df_link_platform_ok() {
     case $1 in
         all) return 0 ;;
         macos | linux) [ "${DF_OS:-}" = "$1" ] ;;
-        when-dir:*) [ -d "$(df_link_dest "${1#when-dir:}")" ] ;;
         *) return 1 ;;
     esac
 }

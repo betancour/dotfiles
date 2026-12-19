@@ -51,7 +51,7 @@
 # NEVER commit .zshrc.local if it contains secrets.
 # Leading-space prefix keeps commands out of history (HIST_IGNORE_SPACE).
 #  export GITHUB_TOKEN="your_token_here"
-#  export OPENAI_API_KEY="your_key_here"
+#  export ANTHROPIC_API_KEY="your_key_here"
 
 # Work-specific Configuration
 # ===========================

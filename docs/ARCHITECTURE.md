@@ -73,7 +73,6 @@ No separate branches. One tree serves all supported shells and OSes.
 │   ├── nvim/               # overlay into ~/.config/nvim (Tokyo Night; green-phosphor, darkmodern selectable)
 │   ├── alacritty/          # Tokyo Night active (theme.toml); other themes in themes/
 │   ├── eza/                # listing theme.yml
-│   ├── grok/               # ~/.grok/config.toml (auth.json is not tracked)
 │   ├── zellij/
 │   ├── tmux/
 │   ├── starship/

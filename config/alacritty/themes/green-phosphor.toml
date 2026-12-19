@@ -5,7 +5,7 @@
 #   Warm-cool    literals lime/amber vs callables cyan
 #   Complement   red is reserved for errors (opposite of phosphor green)
 #
-# ANSI roles (Grok theme = "terminal", tmux, git, starship inherit these):
+# ANSI roles (tmux, git, starship inherit these):
 #   black         #000000  bg
 #   red           #FF3B3B  error
 #   green         #00FF66  ident / success
@@ -14,7 +14,7 @@
 #   magenta       #C8F23C  string (warm lime)
 #   cyan          #5DEBBC  param / links
 #   white         #B5FFCE  keyword
-#   bright black  #6FA783  dim / Grok chrome
+#   bright black  #6FA783  dim
 #   bright green  #B5FFCE  keyword
 #   bright yellow #C8F23C  string
 #   bright blue   #B2E2E4  type

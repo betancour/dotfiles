@@ -42,7 +42,6 @@ _dotfiles_path_add_first() {
 # --- 1. User binaries override everything ---
 _dotfiles_path_add "$HOME/.local/bin"
 _dotfiles_path_add "$HOME/bin"
-_dotfiles_path_add "$HOME/.grok/bin"
 
 # --- 2. Maven / Gradle beat Homebrew and distro packages ---
 if [ -n "${GRADLE_HOME:-}" ]; then

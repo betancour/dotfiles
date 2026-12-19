@@ -48,7 +48,7 @@ These are occupied. Do not rebind Harpoon onto them without an explicit replacem
 
 `<C-e>` (native: scroll window one line) is left alone. The menu is already on `<leader>h`.
 
-`<leader>a` is free **in this config**. LazyVim AI extras (`avante`, `copilot-chat`, `sidekick`, `claudecode`) claim it as a prefix. Do not enable those without remapping add.
+`<leader>a` is free **in this config**. LazyVim AI extras claim it as a prefix; remap before enabling any.
 
 ## Persistence
 

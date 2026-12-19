@@ -19,7 +19,6 @@ _df_fpath_prepend /usr/local/share/zsh-completions
 _df_fpath_prepend /opt/homebrew/share/zsh/site-functions
 _df_fpath_prepend /usr/local/share/zsh/site-functions
 _df_fpath_prepend /Applications/Docker.app/Contents/Resources/etc
-_df_fpath_prepend "$HOME/.grok/completions/zsh"
 typeset -U fpath
 unset -f _df_fpath_prepend
 

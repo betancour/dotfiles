@@ -271,7 +271,7 @@ df_install_vim() {
     df_manifest_add vimrc installed
 }
 
-# Application configs (Starship, Alacritty, eza, tmux, Zellij, Waybar, Grok,
+# Application configs (Starship, Alacritty, eza, tmux, Zellij, Waybar,
 # Neovim overlay): all rows of group "apps", then the checks that go with them.
 df_install_apps() {
     log_step "Installing application configuration"

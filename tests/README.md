@@ -153,7 +153,7 @@ Homebrew cannot be hidden on a machine where `/opt/homebrew/bin` exists: `path.s
 
 ## Isolation
 
-Every shell runs with a temporary `HOME`. The repository is linked as `~/.dotfiles`, and the shell entry points are symlinks into it (`.zshenv` in the home itself, the other zsh files in `~/.config/zsh`, exactly as the installer lays them out), so startup resolves the real tree. Toolchain directories that contain no credentials are linked read-only (Java tools, Bun, Cargo, npm, .NET, Yarn, Oh My Zsh, mise, `~/.grok/bin` only). These are not linked: `~/.ssh`, `~/.gnupg`, `~/.aws`, `~/.config` as a whole, `~/.grok/auth.json`, Neovim's config, and `~/.zshrc.local`.
+Every shell runs with a temporary `HOME`. The repository is linked as `~/.dotfiles`, and the shell entry points are symlinks into it (`.zshenv` in the home itself, the other zsh files in `~/.config/zsh`, exactly as the installer lays them out), so startup resolves the real tree. Toolchain directories that contain no credentials are linked read-only (Java tools, Bun, Cargo, npm, .NET, Yarn, Oh My Zsh, mise). These are not linked: `~/.ssh`, `~/.gnupg`, `~/.aws`, `~/.config` as a whole, Neovim's config, and `~/.zshrc.local`.
 
 `~/.local/bin/launchctl` and `systemctl` are stand-ins. They append their arguments to a log and exit 0. They never call the real user domain.
 
