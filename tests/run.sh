@@ -31,9 +31,11 @@ unset _df_src _df_dir
 . "$DF_LIB/cases.sh"
 
 DF_UPDATE=0
+DF_INSTALLER_ONLY=0
 while [ $# -gt 0 ]; do
     case $1 in
         --update-baseline) DF_UPDATE=1 ;;
+        --installer-only) DF_INSTALLER_ONLY=1 ;;
         -h|--help)
             df_usage
             exit 0
@@ -96,7 +98,9 @@ df_section_syntax_bash
 df_section_syntax_zsh
 df_section_syntax_sh
 
-if [ -z "$DF_ZSH" ] || [ ! -x "$DF_ZSH" ]; then
+if [ "$DF_INSTALLER_ONLY" = 1 ]; then
+    : # CI subset: the shell-execution sections compare against per-machine baselines
+elif [ -z "$DF_ZSH" ] || [ ! -x "$DF_ZSH" ]; then
     df_section_begin "Shell execution"
     df_fail "zsh is not installed"
     df_section_end
@@ -132,7 +136,9 @@ else
 fi
 
 df_section_installer
-df_section_isolation
+if [ "$DF_INSTALLER_ONLY" != 1 ]; then
+    df_section_isolation
+fi
 
 if [ -s "$DF_WORK/summary" ]; then
     printf '\n'

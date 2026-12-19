@@ -122,7 +122,7 @@
 # 2. Use this file for machine-specific paths and configurations
 # 3. Add work-specific aliases and functions here
 # 4. Override any dotfile settings that don't work on this machine
-# 5. Test changes by sourcing the file: source ~/.zshrc.local
+# 5. Test changes by sourcing the file: source "${ZDOTDIR:-$HOME}/.zshrc.local"
 
 # Example: Work Project Navigation
 # ================================

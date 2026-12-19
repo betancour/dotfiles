@@ -10,7 +10,7 @@ SH_LIB_BASH  := $(filter-out $(SH_LIB)/platform.sh,$(wildcard $(SH_LIB)/*.sh) $(
 .PHONY: help install install-zsh install-bash install-sh install-both install-all \
 	install-deps dry-run uninstall \
 	install-java-tools update-java-tools java-tools-status \
-	validate validate-zsh validate-bash validate-sh lint test clean
+	validate validate-zsh validate-bash validate-sh lint test hooks clean
 
 help:
 	@echo "Dotfiles targets:"
@@ -28,6 +28,7 @@ help:
 	@echo "  uninstall       Remove managed symlinks / blocks"
 	@echo "  validate        Syntax-check shared lib + all shells"
 	@echo "  test            Run the behavioral contract (tests/run.sh)"
+	@echo "  hooks           Install the pre-commit hook that runs the contract"
 	@echo "  lint            Run shellcheck on installer + libs"
 	@echo "  clean           Remove broken symlinks in \$$HOME"
 
@@ -69,6 +70,11 @@ uninstall:
 
 test:
 	@"$(DOTFILES_DIR)/tests/run.sh"
+
+# Opt-in: the hook runs the whole suite (about 15 s) before every commit.
+hooks:
+	@ln -sfn ../../tests/hooks/pre-commit "$(DOTFILES_DIR)/.git/hooks/pre-commit"
+	@echo "pre-commit hook installed (remove with: rm .git/hooks/pre-commit)"
 
 validate: validate-zsh validate-bash validate-sh
 	@echo "Validating shared library..."

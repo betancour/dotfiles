@@ -30,23 +30,21 @@ The repository **must** live at `~/.dotfiles` as a real directory (not a symlink
 |----------|------|
 | `~/.dotfiles/` | Real Git repository (single source of truth) |
 | `~/.dotfiles/.git` | Git metadata |
-| `~/.zshrc`, `~/.gitconfig`, … | Symlinks → files inside `~/.dotfiles` |
+| `~/.config/zsh/.zshrc`, `~/.config/git/config`, … | Symlinks → files inside `~/.dotfiles` |
 
 There is no second copy of the repository under `~/dotfiles`, `~/Development`, or elsewhere.
 
 Example home links after install:
 
 ```text
-~/.gitconfig              → ~/.dotfiles/git/gitconfig
-~/.gitignore_global       → ~/.dotfiles/git/gitignore_global
-~/.vimrc                  → ~/.dotfiles/vim/vimrc
-~/.zshrc                  → ~/.dotfiles/shell/zsh/.zshrc
-~/.zprofile               → ~/.dotfiles/shell/zsh/.zprofile
-~/.zlogin                 → ~/.dotfiles/shell/zsh/.zlogin
-~/.zlogout                → ~/.dotfiles/shell/zsh/.zlogout
-~/.zshenv                 → ~/.dotfiles/shell/zsh/.zshenv
-~/.zaliases               → ~/.dotfiles/shell/.zaliases
-~/.zfunctions             → ~/.dotfiles/shell/.zfunctions
+~/.zshenv                 → ~/.dotfiles/shell/zsh/.zshenv        (sets ZDOTDIR; the only zsh file in $HOME)
+~/.config/zsh/.zshrc      → ~/.dotfiles/shell/zsh/.zshrc
+~/.config/zsh/.zprofile   → ~/.dotfiles/shell/zsh/.zprofile
+~/.config/zsh/.zlogin     → ~/.dotfiles/shell/zsh/.zlogin
+~/.config/zsh/.zlogout    → ~/.dotfiles/shell/zsh/.zlogout
+~/.config/git/config      → ~/.dotfiles/git/gitconfig
+~/.config/git/ignore      → ~/.dotfiles/git/gitignore_global
+~/.config/vim/vimrc       → ~/.dotfiles/vim/vimrc
 ~/.config/alacritty       → ~/.dotfiles/config/alacritty
 ~/.config/eza             → ~/.dotfiles/config/eza
 ~/.config/starship.toml   → ~/.dotfiles/config/starship/starship.toml
@@ -54,6 +52,14 @@ Example home links after install:
 ~/.config/zellij          → ~/.dotfiles/config/zellij
 ~/.grok/config.toml       → ~/.dotfiles/config/grok/config.toml
 ```
+
+The complete list is one table, [`lib/links.sh`](lib/links.sh). The installer, the uninstaller and a test all read it.
+
+### XDG Base Directory layout
+
+Configuration lives under `~/.config`, state (history, viminfo) under `~/.local/state`, caches under `~/.cache`. A few files cannot move because the tool offers no way to: the Bash entry points (`~/.bashrc`, `~/.bash_profile`, …), `~/.zshenv` (it is how zsh finds `~/.config/zsh`), `~/.ssh`, and tools that ignore XDG (`~/.claude`, `~/.vscode`, `~/.m2`, `~/.java-tools`). [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#xdg-base-directory-compliance) lists which environment variables redirect the rest.
+
+Third-party installers that append to `~/.zshrc` or `~/.zprofile` now write files zsh no longer reads. That is intended; the PATH entries they add are already managed in `shell/lib/path.sh`.
 
 Grok credentials stay in `~/.grok/auth.json` and are never tracked. `~/.config/nvim` is a LazyVim tree; the installer links overlay files (Tokyo Night colorscheme, statusline, harpoon, …) into it.
 
@@ -95,6 +101,8 @@ Grok credentials stay in `~/.grok/auth.json` and are never tracked. `~/.config/n
 
 Existing files are **never overwritten** without `--force`, `--yes`, or an interactive confirmation. Backups go to `~/.dotfiles_backups/<timestamp>/`.
 
+The installer is idempotent: a second run reports `0 created`, changes nothing, and writes no new journal (a test enforces it). The summary counts links as created / unchanged / skipped / failed, and the exit status is non-zero if any link failed. Your own `*.local` override files from older layouts are moved to their XDG location, with the original kept in the backup directory.
+
 ### Uninstall
 
 ```sh
@@ -110,6 +118,7 @@ Removes managed symlinks and managed blocks. Leaves the repository at `~/.dotfil
 ```
 ~/.dotfiles/                   # real Git repository (canonical source of truth)
 ├── install.sh                 # main installer (POSIX sh)
+├── Brewfile                   # macOS packages (brew bundle)
 ├── uninstall.sh               # safe removal
 ├── bootstrap/                 # enforces ~/.dotfiles as the real repo root
 ├── lib/                       # installer modules
@@ -119,11 +128,12 @@ Removes managed symlinks and managed blocks. Leaves the repository at `~/.dotfil
 │   ├── package.sh
 │   ├── deps.sh
 │   ├── symlink.sh
+│   ├── links.sh               # the table: repo file -> place in $HOME
 │   ├── managed.sh
 │   ├── shell_install.sh
 │   └── rollback.sh
 ├── shell/                     # shell runtime (source of truth for rc files)
-│   ├── lib/                   # SHARED runtime (bash + zsh)
+│   ├── lib/                   # SHARED runtime (bash + zsh); lib/login/ = login display
 │   ├── bash/
 │   ├── zsh/
 │   ├── sh/
@@ -143,6 +153,7 @@ Removes managed symlinks and managed blocks. Leaves the repository at `~/.dotfil
 ├── scripts/install.sh
 ├── docs/
 │   ├── ARCHITECTURE.md
+│   ├── MAINTAINING.md      # where do I change X? + conventions
 │   └── HARPOON.md          # Neovim Harpoon keymap contract
 └── Makefile
 ```
@@ -184,13 +195,15 @@ The installer detects the OS package manager and installs:
 
 Supported managers: **apt**, **dnf**, **yum**, **pacman**, **zypper**, **apk**, **brew**.
 
+On macOS the list is the [`Brewfile`](Brewfile) (`brew bundle`); `brew bundle check --file=Brewfile` shows what is missing without installing anything.
+
 ## Customization
 
 Machine-specific settings belong in local files (never commit secrets):
 
 ```sh
-$EDITOR ~/.zshrc.local      # or ~/.bashrc.local / ~/.profile.local
-$EDITOR ~/.gitconfig.local
+$EDITOR ~/.config/zsh/.zshrc.local      # Bash: ~/.bashrc.local, sh: ~/.profile.local
+$EDITOR ~/.config/git/config.local      # name, email
 ```
 
 Feature flags (export in a `*.local` file):
@@ -220,7 +233,9 @@ make java-tools-status
 make dry-run
 make uninstall
 make validate         # syntax-check all shell files + installer
-make lint             # shellcheck (if installed)
+make lint             # shellcheck; any finding fails
+make test             # the behavioural contract (tests/run.sh)
+make hooks            # opt in: run the contract before every commit
 make clean            # remove broken symlinks in $HOME
 ```
 
@@ -239,15 +254,17 @@ The script discovers the latest **stable** Maven (GA versions from Maven Central
 
 ## Performance
 
-Startup stays lean by default:
+Startup stays lean by default. Interactive zsh starts in about 30 ms on an M-series Mac (`zsh -f` alone is about 4 ms); `tests/baseline/timing.env` records the numbers and the suite fails when they regress by more than 30 % and 10 ms.
 
 - No login banners or docker probes unless enabled
-- Lazy NVM / mise / pyenv / rbenv stubs
+- Lazy NVM / mise / pyenv / rbenv stubs; bun and kubectl completions load on first Tab
 - Oh My Zsh framework off unless `DOTFILES_USE_OMZ=1` (avoids a second `compinit`)
-- Cached `starship` / `zoxide` / `direnv` / `kubectl` init scripts
+- Cached `starship` / `zoxide` / `direnv` init scripts, rebuilt when the binary is newer
 - Single-pass PATH construction
-- Zsh completion dump reuse (`compinit -C` when fresh)
+- One completion dump per zsh version, trusted for 24 h (`compinit -C`), then audited and refreshed once; byte-compiled
 - Starship used only when installed; otherwise lightweight git prompts
+
+What was measured and deliberately left eager: autosuggestions and syntax highlighting (about 1 ms together).
 
 Profile Zsh startup:
 
@@ -257,6 +274,7 @@ ZSH_PROFILE_STARTUP=1 zsh -i -c 'zprof; exit'
 
 ## Documentation
 
+- [Maintaining](docs/MAINTAINING.md) — where do I change X? conventions, how to make a change
 - [Architecture](docs/ARCHITECTURE.md) — structure, boot sequence, installer design
 - `config/terminal/.zshrc.local.template` / `.bashrc.local.template` — local examples
 
