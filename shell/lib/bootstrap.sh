@@ -1,4 +1,8 @@
 # bootstrap.sh — shared bootstrap for Bash and Zsh
+#
+# Loaded by: every entry point in shell/zsh and shell/bash (first thing they do)
+# Needs:     nothing; it defines DOTFILES_*_DIR and dotfiles_source_once
+#
 # Sourced by every shell entry point. Resolves paths once; keeps startup cheap.
 
 # shellcheck disable=SC2034  # DOTFILES_DIR / DOTFILES_SHELL are read by modules sourced later

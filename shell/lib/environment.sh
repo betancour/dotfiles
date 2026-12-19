@@ -1,4 +1,8 @@
 # environment.sh — environment variables for all shell sessions
+#
+# Loaded by: .zshenv, .zprofile, .zshrc, .bash_env, .bash_profile, .bashrc (once per process)
+# Needs:     platform.sh, xdg.sh, privacy.sh; it sources path.sh last
+#
 # Keep side effects minimal: no heavy tool init here (that belongs in profile/tools).
 
 if [ -n "${DOTFILES_ENV_LOADED:-}" ]; then

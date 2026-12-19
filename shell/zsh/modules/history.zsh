@@ -1,5 +1,8 @@
 # history.zsh — Zsh history privacy hook
 #
+# Loaded by: .zshrc, first module (before options.zsh)
+# Needs:     lib/history.sh
+#
 # /etc/zshrc assigns HISTFILE=~/.zsh_history and HISTSIZE=2000 after .zshenv.
 # Re-apply the XDG file and the larger limits here, before SHARE_HISTORY is
 # enabled, or the shell truncates history to the system sizes.

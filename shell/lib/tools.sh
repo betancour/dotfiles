@@ -1,4 +1,8 @@
 # tools.sh — shared tool environment (shell-agnostic parts)
+#
+# Loaded by: zsh/modules/tools.zsh, bash/modules/tools.bash, sh/.profile
+# Needs:     platform.sh
+#
 # Shell-specific init (zoxide/fzf/mise shell hooks) lives in bash|zsh modules.
 
 [ -n "${DOTFILES_TOOLS_LOADED:-}" ] && return 0

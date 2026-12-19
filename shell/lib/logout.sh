@@ -1,4 +1,8 @@
 # logout.sh — shared login-shell exit cleanup
+#
+# Loaded by: .zlogout, .bash_logout (login shells only)
+# Needs:     platform.sh, history.sh, ssh-agent.sh; login.sh for the formatting helpers
+#
 # Sourced by .bash_logout / .zlogout.
 #
 # Order: compute duration → clear secrets → tear down agent →

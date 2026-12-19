@@ -1,5 +1,8 @@
 # path.sh — centralized PATH management (single pass, no duplicates)
 #
+# Loaded by: environment.sh, and profile.sh again after macOS path_helper
+# Needs:     platform.sh
+#
 # Entries are listed highest-priority first. Existing PATH entries that are
 # not in that list (path_helper, cryptex, /usr/bin, …) are appended and
 # de-duplicated. Re-sourcing after macOS path_helper restores this order;

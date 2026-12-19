@@ -1,4 +1,7 @@
 # keybindings.zsh — Zsh key bindings (emacs mode)
+#
+# Loaded by: .zshrc, after prompt.zsh
+# Needs:     nothing
 
 bindkey -e
 

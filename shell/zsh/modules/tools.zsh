@@ -1,4 +1,7 @@
 # tools.zsh — Zsh-specific tool hooks (shared setup in lib/tools.sh)
+#
+# Loaded by: .zshrc, last module
+# Needs:     lib/tools.sh; completion.zsh (compdef)
 
 source "${DOTFILES_LIB_DIR}/tools.sh"
 

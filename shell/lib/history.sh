@@ -1,4 +1,7 @@
 # history.sh — secret-aware history helpers and secure file permissions
+#
+# Loaded by: zsh/modules/history.zsh, bash/modules/options.bash, logout.sh
+# Needs:     nothing
 
 [ -n "${DOTFILES_HISTORY_LOADED:-}" ] && return 0
 DOTFILES_HISTORY_LOADED=1

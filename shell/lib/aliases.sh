@@ -1,4 +1,8 @@
 # aliases.sh — shared aliases with smart fallbacks
+#
+# Loaded by: shell/.zaliases, which .zshrc and .bashrc source
+# Needs:     platform.sh
+#
 # Compatible with both Bash and Zsh. Prefer existence checks over OS forks.
 
 if [ -n "${DOTFILES_ALIASES_LOADED:-}" ]; then

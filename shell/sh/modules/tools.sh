@@ -1,4 +1,8 @@
 # tools.sh — POSIX sh tool aliases and lightweight integrations
+#
+# Loaded by: shell/sh/.profile (POSIX sh login shells)
+# Needs:     nothing from shell/lib; plain POSIX sh only
+#
 # No Bash/Zsh arrays, process substitution, or [[ ]].
 
 # --- aliases (with fallbacks) ---

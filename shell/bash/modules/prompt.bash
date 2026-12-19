@@ -1,4 +1,8 @@
 # prompt.bash — Bash prompt with Git status
+#
+# Loaded by: .bashrc, after options.bash
+# Needs:     nothing; it does nothing when starship is installed
+#
 # Skipped when starship is installed (initialized later in tools.bash).
 
 if [ "${TERM:-}" != dumb ] && command -v starship >/dev/null 2>&1; then

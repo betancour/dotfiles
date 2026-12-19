@@ -1,4 +1,7 @@
 # options.zsh — Zsh shell options
+#
+# Loaded by: .zshrc, after history.zsh
+# Needs:     nothing
 
 # History
 setopt HIST_EXPIRE_DUPS_FIRST HIST_IGNORE_DUPS HIST_IGNORE_ALL_DUPS

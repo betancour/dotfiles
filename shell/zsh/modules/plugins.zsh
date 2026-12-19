@@ -1,4 +1,8 @@
 # plugins.zsh — autosuggestions + syntax highlighting
+#
+# Loaded by: .zshrc, after completion.zsh
+# Needs:     completion.zsh (compinit must already have run)
+#
 # Prefer standalone plugins (Homebrew / system / ~/.zsh / OMZ custom).
 # The Oh My Zsh *framework* re-runs compinit, audits fpath, greps the dump,
 # zrecompiles, and checks for upgrades (~100–200ms). Opt in only if you

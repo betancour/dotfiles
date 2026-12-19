@@ -1,4 +1,8 @@
 # profile.sh — shared login-profile setup (sourced by .bash_profile / .zprofile)
+#
+# Loaded by: .zprofile, .bash_profile (login shells only)
+# Needs:     platform.sh, path.sh, ssh-agent.sh
+#
 # Shell-specific bits (completion fpath, terminal rc names) stay in thin modules.
 
 [ -n "${DOTFILES_PROFILE_LOADED:-}" ] && return 0

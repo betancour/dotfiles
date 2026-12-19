@@ -1,4 +1,8 @@
 # prompt.zsh — Zsh prompt with vcs_info Git integration
+#
+# Loaded by: .zshrc, after plugins.zsh
+# Needs:     nothing; it does nothing when starship is installed
+#
 # Skipped when starship is installed (initialized later in tools.zsh).
 
 if [[ "${TERM:-}" != dumb ]] && command -v starship >/dev/null 2>&1; then

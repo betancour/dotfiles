@@ -1,4 +1,7 @@
 # completion.zsh — Zsh completion system
+#
+# Loaded by: .zshrc, after options.zsh
+# Needs:     options.zsh (EXTENDED_GLOB is needed for the (#q...) glob qualifiers)
 
 # One dump per zsh version. ${HOST} is deliberately NOT part of the name: on a
 # laptop it changes with the network, and every new name meant a cold start.
