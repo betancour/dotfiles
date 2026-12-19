@@ -5,7 +5,7 @@ SCRIPTS_DIR  := $(DOTFILES_DIR)/scripts
 LIB_DIR      := $(DOTFILES_DIR)/lib
 SHELL_CONFIG := $(DOTFILES_DIR)/shell
 SH_LIB       := $(SHELL_CONFIG)/lib
-SH_LIB_BASH  := $(filter-out $(SH_LIB)/platform.sh,$(wildcard $(SH_LIB)/*.sh))
+SH_LIB_BASH  := $(filter-out $(SH_LIB)/platform.sh,$(wildcard $(SH_LIB)/*.sh) $(wildcard $(SH_LIB)/login/*.sh))
 
 .PHONY: help install install-zsh install-bash install-sh install-both install-all \
 	install-deps dry-run uninstall \
@@ -72,7 +72,7 @@ test:
 
 validate: validate-zsh validate-bash validate-sh
 	@echo "Validating shared library..."
-	@for f in "$(SH_LIB)"/*.sh; do \
+	@for f in "$(SH_LIB)"/*.sh "$(SH_LIB)"/login/*.sh; do \
 		bash -n "$$f" || exit 1; \
 	done
 	@echo "Validating installer libraries..."

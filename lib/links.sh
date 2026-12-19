@@ -61,6 +61,7 @@ apps|config/grok/config.toml|~/.grok/config.toml|when-dir:~/.grok
 
 # Neovim: only our overlay files are linked into the LazyVim tree the user
 # owns (init.lua and lazy-lock.json are never touched).
+apps|config/nvim/colors/darkmodern.lua|@config/nvim/colors/darkmodern.lua|all
 apps|config/nvim/colors/green-phosphor.lua|@config/nvim/colors/green-phosphor.lua|all
 apps|config/nvim/lua/config/options.lua|@config/nvim/lua/config/options.lua|all
 apps|config/nvim/lua/plugins/editorconfig.lua|@config/nvim/lua/plugins/editorconfig.lua|all

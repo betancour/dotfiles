@@ -49,7 +49,8 @@ if command -v fzf >/dev/null 2>&1; then
         export FZF_DEFAULT_COMMAND="rg --files --hidden --follow --glob '!.git/*'"
     fi
     [ -n "${FZF_DEFAULT_COMMAND:-}" ] && export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
-    export FZF_DEFAULT_OPTS='--color=fg:#cdd6f4,bg:#1e1e2e,hl:#f38ba8,fg+:#cdd6f4,bg+:#313244,hl+:#f38ba8,info:#89b4fa,prompt:#cba6f7,pointer:#f5c2e7,marker:#a6e3a1,spinner:#f5c2e7,header:#89b4fa,border:#585b70'
+    # Tokyo Night, same palette as starship / tmux / alacritty.
+    export FZF_DEFAULT_OPTS='--color=fg:#c0caf5,bg:#1a1b26,hl:#bb9af7,fg+:#c0caf5,bg+:#292e42,hl+:#7dcfff,info:#7aa2f7,prompt:#7dcfff,pointer:#7dcfff,marker:#9ece6a,spinner:#9ece6a,header:#565f89,border:#414868'
 fi
 
 # lesspipe for binary-friendly less

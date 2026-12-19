@@ -208,7 +208,7 @@ df_section_repository() {
     for f in \
         shell/zsh/.zshenv shell/zsh/.zprofile shell/zsh/.zshrc shell/zsh/.zlogin shell/zsh/.zlogout \
         shell/bash/.bashrc shell/bash/.bash_profile shell/bash/.bash_env shell/bash/.bash_login \
-        shell/sh/.profile shell/lib/login.sh shell/lib/path.sh shell/lib/environment.sh \
+        shell/sh/.profile shell/lib/login.sh shell/lib/login/format.sh shell/lib/login/clock.sh shell/lib/login/extras.sh shell/lib/path.sh shell/lib/environment.sh \
         tests/run.sh tests/README.md tests/lib/probe.sh tests/lib/harness.sh tests/lib/sandbox.sh \
         tests/lib/invoke.sh tests/lib/baseline.sh tests/lib/cases.sh tests/lib/pty_run.py \
         tests/lib/banner.py tests/fixtures/bin/launchctl tests/fixtures/bin/systemctl \
@@ -631,8 +631,8 @@ df_section_tools() {
     fzf=$(df_probe zsh_i cmd_fzf)
     if [ -n "$fzf" ] && [ "$fzf" != missing ]; then
         case $(df_probe zsh_i FZF_DEFAULT_OPTS) in
-            *fg:#cdd6f4*) ;;
-            *) df_fail "FZF_DEFAULT_OPTS lost the catppuccin marker" "contains fg:#cdd6f4" "$(df_probe zsh_i FZF_DEFAULT_OPTS)" ;;
+            *fg:#c0caf5*) ;;
+            *) df_fail "FZF_DEFAULT_OPTS lost the Tokyo Night marker" "contains fg:#c0caf5" "$(df_probe zsh_i FZF_DEFAULT_OPTS)" ;;
         esac
     fi
     fzf=$(df_probe zsh_i_tty cmd_fzf)
