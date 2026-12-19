@@ -1,4 +1,7 @@
 # options.bash — Bash shell options and history policy
+#
+# Loaded by: .bashrc, first module
+# Needs:     lib/history.sh
 
 shopt -s histappend histverify histreedit 2>/dev/null || true
 shopt -s cdspell dirspell cdable_vars 2>/dev/null || true

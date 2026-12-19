@@ -1,9 +1,13 @@
 # environment.sh — environment variables for all shell sessions
+#
+# Loaded by: .zshenv, .zprofile, .zshrc, .bash_env, .bash_profile, .bashrc (once per process)
+# Needs:     platform.sh, xdg.sh, privacy.sh; it sources path.sh last
+#
 # Keep side effects minimal: no heavy tool init here (that belongs in profile/tools).
 
 if [ -n "${DOTFILES_ENV_LOADED:-}" ]; then
-  [ -n "${XDG_CONFIG_HOME:-}" ] && return 0
-  unset DOTFILES_ENV_LOADED
+    [ -n "${XDG_CONFIG_HOME:-}" ] && return 0
+    unset DOTFILES_ENV_LOADED
 fi
 DOTFILES_ENV_LOADED=1
 
@@ -18,24 +22,24 @@ export LC_CTYPE="${LC_CTYPE:-${LANG}}"
 
 # Editor and pager — prefer nvim, then vim, then vi (no repeated lookups later)
 if [ -z "${EDITOR:-}" ]; then
-  if [ -x /opt/homebrew/bin/nvim ] || [ -x /usr/local/bin/nvim ] ||
-    [ -x "$HOME/.local/bin/nvim" ]; then
-    export EDITOR=nvim VISUAL=nvim
-  elif command -v nvim >/dev/null 2>&1; then
-    export EDITOR=nvim VISUAL=nvim
-  elif [ -x /usr/bin/vim ] || command -v vim >/dev/null 2>&1; then
-    export EDITOR=vim VISUAL=vim
-  else
-    export EDITOR=vi VISUAL=vi
-  fi
+    if [ -x /opt/homebrew/bin/nvim ] || [ -x /usr/local/bin/nvim ] ||
+        [ -x "$HOME/.local/bin/nvim" ]; then
+        export EDITOR=nvim VISUAL=nvim
+    elif command -v nvim >/dev/null 2>&1; then
+        export EDITOR=nvim VISUAL=nvim
+    elif [ -x /usr/bin/vim ] || command -v vim >/dev/null 2>&1; then
+        export EDITOR=vim VISUAL=vim
+    else
+        export EDITOR=vi VISUAL=vi
+    fi
 else
-  export VISUAL="${VISUAL:-$EDITOR}"
+    export VISUAL="${VISUAL:-$EDITOR}"
 fi
 
 export PAGER="${PAGER:-less}"
 export MANPAGER="${MANPAGER:-less -X}"
 if [ -z "${LESS+x}" ]; then
-  export LESS="-R -F -X -M -i -J --tabs=4"
+    export LESS="-R -F -X -M -i -J --tabs=4"
 fi
 export LESSHISTFILE="${XDG_STATE_HOME}/less/history"
 [ -d "${XDG_STATE_HOME}/less" ] || mkdir -p "${XDG_STATE_HOME}/less"
@@ -91,48 +95,48 @@ export GRADLE_USER_HOME="${XDG_DATA_HOME}/gradle"
 # Homes are set only when the tree exists; PATH is assembled in path.sh.
 export JAVA_TOOLS_HOME="${JAVA_TOOLS_HOME:-$HOME/.java-tools}"
 if [ -z "${MAVEN_HOME:-}" ] && [ -d "${JAVA_TOOLS_HOME}/maven" ]; then
-  export MAVEN_HOME="${JAVA_TOOLS_HOME}/maven"
+    export MAVEN_HOME="${JAVA_TOOLS_HOME}/maven"
 fi
 if [ -z "${GRADLE_HOME:-}" ] && [ -d "${JAVA_TOOLS_HOME}/gradle" ]; then
-  export GRADLE_HOME="${JAVA_TOOLS_HOME}/gradle"
+    export GRADLE_HOME="${JAVA_TOOLS_HOME}/gradle"
 fi
 if [ -z "${JAVA_HOME:-}" ]; then
-  if is_macos; then
-    for _jhome in \
-      /opt/homebrew/opt/openjdk \
-      /opt/homebrew/opt/openjdk@26 \
-      /opt/homebrew/opt/openjdk@25 \
-      /opt/homebrew/opt/openjdk@21 \
-      /opt/homebrew/opt/openjdk@17 \
-      /usr/local/opt/openjdk; do
-      if [ -d "$_jhome/libexec/openjdk.jdk/Contents/Home" ]; then
-        export JAVA_HOME="$_jhome/libexec/openjdk.jdk/Contents/Home"
-        break
-      elif [ -d "$_jhome" ]; then
-        export JAVA_HOME="$_jhome"
-        break
-      fi
-    done
-    unset _jhome
-    if [ -z "${JAVA_HOME:-}" ] && [ -x /usr/libexec/java_home ]; then
-      JAVA_HOME=$(/usr/libexec/java_home 2>/dev/null) && export JAVA_HOME
+    if is_macos; then
+        for _jhome in \
+            /opt/homebrew/opt/openjdk \
+            /opt/homebrew/opt/openjdk@26 \
+            /opt/homebrew/opt/openjdk@25 \
+            /opt/homebrew/opt/openjdk@21 \
+            /opt/homebrew/opt/openjdk@17 \
+            /usr/local/opt/openjdk; do
+            if [ -d "$_jhome/libexec/openjdk.jdk/Contents/Home" ]; then
+                export JAVA_HOME="$_jhome/libexec/openjdk.jdk/Contents/Home"
+                break
+            elif [ -d "$_jhome" ]; then
+                export JAVA_HOME="$_jhome"
+                break
+            fi
+        done
+        unset _jhome
+        if [ -z "${JAVA_HOME:-}" ] && [ -x /usr/libexec/java_home ]; then
+            JAVA_HOME=$(/usr/libexec/java_home 2>/dev/null) && export JAVA_HOME
+        fi
+    elif is_linux; then
+        for _jhome in \
+            /usr/lib/jvm/default-java \
+            /usr/lib/jvm/java-21-openjdk \
+            /usr/lib/jvm/java-21-openjdk-amd64 \
+            /usr/lib/jvm/java-17-openjdk \
+            /usr/lib/jvm/java-17-openjdk-amd64 \
+            /usr/lib/jvm/java-11-openjdk \
+            /usr/lib/jvm/java-11-openjdk-amd64; do
+            if [ -d "$_jhome" ]; then
+                export JAVA_HOME="$_jhome"
+                break
+            fi
+        done
+        unset _jhome
     fi
-  elif is_linux; then
-    for _jhome in \
-      /usr/lib/jvm/default-java \
-      /usr/lib/jvm/java-21-openjdk \
-      /usr/lib/jvm/java-21-openjdk-amd64 \
-      /usr/lib/jvm/java-17-openjdk \
-      /usr/lib/jvm/java-17-openjdk-amd64 \
-      /usr/lib/jvm/java-11-openjdk \
-      /usr/lib/jvm/java-11-openjdk-amd64; do
-      if [ -d "$_jhome" ]; then
-        export JAVA_HOME="$_jhome"
-        break
-      fi
-    done
-    unset _jhome
-  fi
 fi
 
 # Python
@@ -144,6 +148,9 @@ export PIPX_BIN_DIR="${HOME}/.local/bin"
 export UV_CACHE_DIR="${XDG_CACHE_HOME}/uv"
 export WORKON_HOME="${XDG_DATA_HOME}/virtualenvs"
 export PYENV_ROOT="${PYENV_ROOT:-$HOME/.pyenv}"
+# Python 3.13+ REPL history (was ~/.python_history).
+export PYTHON_HISTORY="${XDG_STATE_HOME}/python/history"
+[ -d "${XDG_STATE_HOME}/python" ] || mkdir -p "${XDG_STATE_HOME}/python"
 
 # Rust
 export RUSTUP_HOME="${XDG_DATA_HOME}/rustup"
@@ -166,25 +173,25 @@ export SDKMAN_DIR="${SDKMAN_DIR:-$HOME/.sdkman}"
 export DOTNET_CLI_TELEMETRY_OPTOUT="${DOTNET_CLI_TELEMETRY_OPTOUT:-1}"
 export DOTNET_NOLOGO="${DOTNET_NOLOGO:-1}"
 if [ -z "${DOTNET_ROOT:-}" ]; then
-  for _dn_root in \
-    "$HOME/.dotnet" \
-    /usr/local/share/dotnet \
-    /opt/homebrew/opt/dotnet/libexec \
-    /usr/local/opt/dotnet/libexec; do
-    if [ -x "${_dn_root}/dotnet" ]; then
-      export DOTNET_ROOT="$_dn_root"
-      break
-    fi
-  done
-  unset _dn_root
+    for _dn_root in \
+        "$HOME/.dotnet" \
+        /usr/local/share/dotnet \
+        /opt/homebrew/opt/dotnet/libexec \
+        /usr/local/opt/dotnet/libexec; do
+        if [ -x "${_dn_root}/dotnet" ]; then
+            export DOTNET_ROOT="$_dn_root"
+            break
+        fi
+    done
+    unset _dn_root
 fi
 
 # PATH after toolchain vars so BUN_INSTALL / PNPM_HOME / CARGO_HOME / DOTNET_ROOT resolve correctly
 dotfiles_source_once "${DOTFILES_LIB_DIR}/path.sh"
 
 if is_macos; then
-  export HOMEBREW_NO_ANALYTICS=1
-  export HOMEBREW_NO_AUTO_UPDATE=1
-  export HOMEBREW_NO_ENV_HINTS=1
-  export SHELL_SESSION_HISTORY=0
+    export HOMEBREW_NO_ANALYTICS=1
+    export HOMEBREW_NO_AUTO_UPDATE=1
+    export HOMEBREW_NO_ENV_HINTS=1
+    export SHELL_SESSION_HISTORY=0
 fi

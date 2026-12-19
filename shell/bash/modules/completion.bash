@@ -1,4 +1,7 @@
 # completion.bash — Bash programmable completion
+#
+# Loaded by: .bashrc, after prompt.bash
+# Needs:     nothing
 
 if ! shopt -oq posix 2>/dev/null; then
     for _src in \

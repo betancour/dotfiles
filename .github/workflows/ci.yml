@@ -1,0 +1,42 @@
+# Continuous checks. The full behavioural suite (tests/run.sh) compares against
+# baselines recorded on one machine, so CI runs the machine-independent parts:
+# syntax, ShellCheck, the installer contract, and a secret scan.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  static:
+    name: validate, lint, installer (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install zsh and ShellCheck
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y zsh shellcheck
+      - name: Install ShellCheck
+        if: runner.os == 'macOS'
+        run: command -v shellcheck || brew install shellcheck
+      - run: make validate
+      - run: make lint
+      - run: ./tests/run.sh --installer-only
+
+  secrets:
+    name: secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

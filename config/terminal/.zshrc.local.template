@@ -51,7 +51,7 @@
 # NEVER commit .zshrc.local if it contains secrets.
 # Leading-space prefix keeps commands out of history (HIST_IGNORE_SPACE).
 #  export GITHUB_TOKEN="your_token_here"
-#  export OPENAI_API_KEY="your_key_here"
+#  export ANTHROPIC_API_KEY="your_key_here"
 
 # Work-specific Configuration
 # ===========================
@@ -122,7 +122,7 @@
 # 2. Use this file for machine-specific paths and configurations
 # 3. Add work-specific aliases and functions here
 # 4. Override any dotfile settings that don't work on this machine
-# 5. Test changes by sourcing the file: source ~/.zshrc.local
+# 5. Test changes by sourcing the file: source "${ZDOTDIR:-$HOME}/.zshrc.local"
 
 # Example: Work Project Navigation
 # ================================

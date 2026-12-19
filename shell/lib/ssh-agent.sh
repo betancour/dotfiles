@@ -1,4 +1,7 @@
 # ssh-agent.sh — secure SSH agent setup and teardown
+#
+# Loaded by: profile.sh, login.sh, logout.sh
+# Needs:     platform.sh
 
 [ -n "${DOTFILES_SSH_AGENT_LOADED:-}" ] && return 0
 DOTFILES_SSH_AGENT_LOADED=1

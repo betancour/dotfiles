@@ -1,5 +1,8 @@
 # path.sh — centralized PATH management (single pass, no duplicates)
 #
+# Loaded by: environment.sh, and profile.sh again after macOS path_helper
+# Needs:     platform.sh
+#
 # Entries are listed highest-priority first. Existing PATH entries that are
 # not in that list (path_helper, cryptex, /usr/bin, …) are appended and
 # de-duplicated. Re-sourcing after macOS path_helper restores this order;
@@ -39,7 +42,6 @@ _dotfiles_path_add_first() {
 # --- 1. User binaries override everything ---
 _dotfiles_path_add "$HOME/.local/bin"
 _dotfiles_path_add "$HOME/bin"
-_dotfiles_path_add "$HOME/.grok/bin"
 
 # --- 2. Maven / Gradle beat Homebrew and distro packages ---
 if [ -n "${GRADLE_HOME:-}" ]; then
@@ -84,6 +86,12 @@ elif is_linux; then
     _dotfiles_path_add_first \
         /usr/local/lib/nodejs/bin \
         /usr/lib/node_modules/npm/bin
+fi
+
+# python.org installer: "Current" follows whichever version is newest, so the
+# installer never needs to append a per-version line to .zprofile again.
+if is_macos; then
+    _dotfiles_path_add /Library/Frameworks/Python.framework/Versions/Current/bin
 fi
 
 _dotfiles_path_add "${BUN_INSTALL:-$HOME/.bun}/bin"
@@ -154,6 +162,13 @@ if [ -n "${HOMEBREW_PREFIX:-}" ]; then
 fi
 
 _dotfiles_path_add "${MISE_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/mise}/shims"
+
+# What macOS GUI apps (launchctl) and systemd user services should see: our
+# priority list plus the system directories. Not the inherited PATH, which may
+# hold a transient directory from whatever tool started this terminal. Plain
+# (unexported) variable, read by profile.sh in the same shell.
+# shellcheck disable=SC2034
+DOTFILES_PATH_PUBLISH="${_DF_PATH_FRONT}:/usr/bin:/bin:/usr/sbin:/sbin"
 
 # Merge: priority list, then whatever PATH already contained, skipping dupes
 # and empty components (a leading colon from path_helper must not survive).

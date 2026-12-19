@@ -6,7 +6,7 @@ Professional-grade multi-shell dotfiles with a modular POSIX installer.
 
 1. **Do one thing well** — each library module has one job.
 2. **Share by default** — Bash and Zsh load the same `shell/lib/` modules.
-3. **One real repository** — `~/.dotfiles` is a physical Git directory (never a symlink); `$HOME` only holds symlinks into it.
+3. **One real repository** — `~/.dotfiles` is a physical Git directory (never a symlink); `$HOME` only holds symlinks into it. Configuration goes to XDG directories (`~/.config/...`); only files a tool refuses to move stay directly in `$HOME`.
 4. **Isolate the unavoidable** — shell-specific code lives only in thin modules.
 5. **POSIX where practical** — installer is pure `/bin/sh`; shared interactive code uses the Bash/Zsh common dialect.
 6. **Configuration over conditionals** — feature flags in `privacy.sh` and `*.local` files.
@@ -20,8 +20,9 @@ Professional-grade multi-shell dotfiles with a modular POSIX installer.
 ```
 ~/.dotfiles/                 # physical directory — the only Git repository
 ~/.dotfiles/.git/            # Git metadata
-~/.zshrc  →  ~/.dotfiles/shell/zsh/.zshrc
-~/.gitconfig  →  ~/.dotfiles/git/gitconfig
+~/.zshenv  →  ~/.dotfiles/shell/zsh/.zshenv      # the one zsh file in $HOME; sets ZDOTDIR
+~/.config/zsh/.zshrc  →  ~/.dotfiles/shell/zsh/.zshrc
+~/.config/git/config  →  ~/.dotfiles/git/gitconfig
 …
 ```
 
@@ -46,6 +47,7 @@ No separate branches. One tree serves all supported shells and OSes.
 ~/.dotfiles/                   # real Git repository (canonical source of truth)
 ├── install.sh                 # orchestrator (CLI, traps, pipeline)
 ├── uninstall.sh               # reverse of install (symlinks + managed blocks)
+├── Brewfile                   # macOS package list, installed with `brew bundle`
 ├── bootstrap/
 │   └── ensure-dotfiles-home.sh  # require/move to ~/.dotfiles
 ├── lib/                       # installer-only modules (not sourced at shell startup)
@@ -54,22 +56,23 @@ No separate branches. One tree serves all supported shells and OSes.
 │   ├── detect.sh              # OS / arch / pkg / shell / privileges
 │   ├── package.sh             # manager abstraction
 │   ├── deps.sh                # package sets, verify, post-link helpers
-│   ├── symlink.sh             # link + backup + force policy
+│   ├── symlink.sh             # link + backup + force policy + outcome counters
+│   ├── links.sh               # THE table of repo file -> $HOME link; legacy + *.local migration
 │   ├── managed.sh             # append-mode BEGIN/END blocks
-│   ├── shell_install.sh       # shell / git / vim / starship
+│   ├── shell_install.sh       # shell / git / vim / application steps around links.sh
 │   └── rollback.sh            # journal reverse
 ├── shell/                     # shell runtime (rc files live here)
 │   ├── lib/                   # SHARED runtime — sourced by Bash and Zsh
+│   │   └── login/             # login display split by heat: format, clock, extras
 │   ├── bash/                  # Bash compatibility layer
 │   ├── zsh/                   # Zsh compatibility layer
 │   ├── sh/                    # POSIX sh profile + tools
 │   ├── .zaliases
 │   └── .zfunctions
 ├── config/                    # app configs
-│   ├── nvim/               # overlay into ~/.config/nvim (Green Phosphor)
-│   ├── alacritty/          # Green Phosphor
+│   ├── nvim/               # overlay into ~/.config/nvim (Tokyo Night; green-phosphor, darkmodern selectable)
+│   ├── alacritty/          # Tokyo Night active (theme.toml); other themes in themes/
 │   ├── eza/                # listing theme.yml
-│   ├── grok/               # ~/.grok/config.toml (auth.json is not tracked)
 │   ├── zellij/
 │   ├── tmux/
 │   ├── starship/
@@ -78,7 +81,7 @@ No separate branches. One tree serves all supported shells and OSes.
 ├── vim/
 ├── scripts/install.sh              # compatibility wrapper
 ├── scripts/install-java-tools.sh   # Maven + Gradle (manual; ~/.java-tools)
-└── docs/
+└── docs/                           # ARCHITECTURE, MAINTAINING, HARPOON
 ```
 
 ## Installer pipeline
@@ -92,8 +95,9 @@ parse_args
   → resolve repository root (require ~/.dotfiles; offer move)
   → install dependencies (unless --skip-deps)
   → install shell config (symlink | --append)
-  → install git / vim / starship / alacritty / eza / tmux / zellij / waybar / grok / nvim overlay
-  → summary
+  → install git / vim / applications        (rows of lib/links.sh, counted, never `|| true`)
+  → retire legacy $HOME links               (only once their XDG replacement is linked)
+  → summary                                 (non-zero exit if any link failed)
 ```
 
 On unexpected failure, `EXIT` trap invokes journal rollback.
@@ -130,7 +134,9 @@ Logical tool names (`zoxide`, `fd`, `bat`, …) map to distro packages (`fd-find
 ### Zsh (login interactive)
 
 ```
-.zshenv     → bootstrap + environment (no HISTFILE; scripts must not touch history)
+.zshenv     → (in $HOME) sets ZDOTDIR=~/.config/zsh, then bootstrap + environment
+              (no HISTFILE; scripts must not touch history)
+              .zprofile .zshrc .zlogin .zlogout below are read from $ZDOTDIR
 .zprofile   → profile (Homebrew vars, PATH rebuild, ssh-agent, version managers)
 .zshrc      → history, options, completion, plugins, prompt, tools, aliases, functions
 .zlogin     → login (optional banners, update check, agent restore)
@@ -187,16 +193,30 @@ Set in environment or `*.local` files:
 
 Top-level interactive shells (`SHLVL=1`) always print a compact **start line** (session start, uptime since last reboot, shell ready time). The full welcome banner remains opt-in via `DOTFILES_SHOW_LOGIN_INFO`.
 
+## XDG Base Directory compliance
+
+| Kind | Location | Examples |
+|------|----------|----------|
+| Config | `$XDG_CONFIG_HOME` (`~/.config`) | `zsh/`, `git/`, `vim/vimrc`, `starship.toml`, `tmux/`, `alacritty/`, `nvim/` |
+| State | `$XDG_STATE_HOME` (`~/.local/state`) | `zsh/history`, `vim/{viminfo,swap,undo}`, `python/history`, `less/history`, `dotfiles/` (installer journal) |
+| Cache | `$XDG_CACHE_HOME` (`~/.cache`) | `zsh/.zcompdump-*`, `dotfiles/*_init.zsh`, `bat/` |
+| Data | `$XDG_DATA_HOME` (`~/.local/share`) | `cargo`, `gem`, `pnpm`, `gradle`, `gnupg` … |
+
+`environment.sh` redirects tools that honour a variable (`CARGO_HOME`, `GEM_HOME`, `NPM_CONFIG_CACHE`, `PYTHON_HISTORY`, `LESSHISTFILE`, …). zsh is moved with `ZDOTDIR`, set by the tiny `~/.zshenv`; it only sets it when `~/.config/zsh/.zshrc` exists, so `--append` installs (which keep everything in `$HOME`) are not affected.
+
+Known exceptions, because the tool offers no choice: Bash (`~/.bashrc`, `~/.bash_profile`, `~/.bash_login`, `~/.bash_logout`, `~/.bash_env`), `~/.zshenv`, `~/.ssh`, `~/.profile` (POSIX sh), `~/.claude`, `~/.vscode`, `~/.m2`, `~/.java-tools`, `~/.dotnet`, `~/.bun`. Leftovers from before the move (`~/.npm`, `~/.zsh_history`, `~/.python_history`, `~/.viminfo`) are not deleted; remove them when you are sure.
+
+Vim reads `~/.config/vim/vimrc` natively from 9.1.0327; on an older Vim, set `VIMINIT='source ~/.config/vim/vimrc'`.
+
 ## Local customization
 
-Never edit tracked files for machine-specific settings. Use:
+Never edit tracked files for machine-specific settings. Use (untracked):
 
-- `~/.zshrc.local` / `~/.bashrc.local` / `~/.profile.local`
-- `~/.zprofile.local` / `~/.bash_profile.local`
-- `~/.zshenv.local` / `~/.bash_env.local`
-- `~/.gitconfig.local`
+- `~/.config/zsh/.zshenv.local`, `.zprofile.local`, `.zshrc.local`, `.zlogin.local`, `.zlogout.local`
+- `~/.bashrc.local`, `~/.bash_profile.local`, `~/.bash_env.local`, `~/.profile.local`
+- `~/.config/git/config.local`
 
-Templates live under `config/terminal/` and `git/`.
+The installer moves older `~/.zshrc.local`-style files to the new place the first time it runs (the original goes to `~/.dotfiles_backups/`). Templates live under `config/terminal/` and `git/`.
 
 ## Performance notes
 
@@ -209,9 +229,9 @@ Templates live under `config/terminal/` and `git/`.
 - Interactive rc load order is documented in `.bashrc` / `.zshrc`: environment → history → options → UI → tools → aliases → login, then zsh syntax highlighting last, so **Ready** measures full interactive cost. History is applied after `/etc/zshrc`, which would otherwise reset `HISTFILE` and `HISTSIZE`.
 - NVM, mise, pyenv, and rbenv are lazy stubs until first invocation (shims stay on PATH).
 - Oh My Zsh framework is **off by default** (`DOTFILES_USE_OMZ=1` to opt in). Standalone autosuggestions / syntax-highlighting are sourced instead, including from `~/.oh-my-zsh/custom/plugins/` when present. This avoids a second `compinit`, `compaudit`, `zrecompile`, and the OMZ upgrade check.
-- Zsh reuses `.zcompdump` for 24h (`compinit -C`). `ZSH_DISABLE_COMPFIX=true` skips `compaudit`.
-- `starship init`, `zoxide init`, `direnv hook`, and `kubectl completion` are cached under `$XDG_CACHE_HOME/dotfiles/` until the binary is newer than the dump.
-- macOS `launchctl setenv` exports only `PATH` / `EDITOR` / `LANG`, and only when that triple changed since the last login (the stamp is `~/.local/state/shell/launchctl.stamp`).
+- Zsh keeps one completion dump per zsh version (the name has no `${HOST}`: it changes with the network). The dump is trusted for 24 h (`compinit -C`, no `compaudit`); the first shell after that runs the full check once, then touches the dump so later shells do not repeat it. This was the largest single cost (about 25 ms) before it was fixed. The dump is byte-compiled and stale dumps are deleted.
+- `starship init`, `zoxide init` and `direnv hook` are cached under `$XDG_CACHE_HOME/dotfiles/` until the binary is newer than the dump. The cached Starship script is post-processed once so `PROMPT2` is evaluated when shown, not forked at every start. `kubectl completion` is generated on the first Tab.
+- macOS `launchctl setenv` exports only `PATH` / `EDITOR` / `LANG`, and only when that triple changed since the last login (the stamp is `~/.local/state/shell/launchctl.stamp`). The PATH published is the managed list plus system directories (`DOTFILES_PATH_PUBLISH` in `path.sh`), never whatever the parent terminal inherited.
 - PATH is assembled in `path.sh` (highest priority first, duplicates and empty components dropped). Login shells run it again after macOS `path_helper`. Homebrew's `bin`/`sbin` are inserted there; startup does not call `brew shellenv`. XDG directories are created only when missing. `umask 077` applies to interactive shells, not to `zsh -c` / scripts.
 - Shared modules use source-once markers to avoid re-work.
 - Native git prompts are skipped when `starship` is on `PATH`. Git `core.untrackedCache` keeps `git status` (and therefore the prompt) cheap. `core.fsmonitor` is left off globally — the built-in daemon is per-repo and can stall first-prompt `git status` past Starship's `command_timeout`.
@@ -233,6 +253,7 @@ Templates live under `config/terminal/` and `git/`.
 ## Installer quality bar
 
 - Strict mode (`set -eu`) on entry points
+- Idempotent and honest: a second run changes nothing (tested); failures are counted and reflected in the exit status
 - ShellCheck-clean POSIX modules under `lib/`
 - Colored, leveled logging with optional file log
 - Dry-run, verbose, force, yes, append

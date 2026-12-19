@@ -106,3 +106,17 @@ filetype indent on
 autocmd FileType c,cpp setlocal commentstring=//%s
 autocmd FileType c,cpp setlocal equalprg=clang-format
 autocmd FileType c,cpp set include=^\\s*#\\s*include
+
+" XDG: keep viminfo, swap, backup, undo and netrw history out of $HOME.
+" (Persistent undo itself stays off; undodir only says where it would go.)
+let s:state = (empty($XDG_STATE_HOME) ? expand('~/.local/state') : $XDG_STATE_HOME) . '/vim'
+for s:dir in ['swap', 'backup', 'undo']
+  if !isdirectory(s:state . '/' . s:dir)
+    call mkdir(s:state . '/' . s:dir, 'p', 0700)
+  endif
+endfor
+let &viminfofile = s:state . '/viminfo'
+let &directory = s:state . '/swap//'
+let &backupdir = s:state . '/backup//'
+let &undodir = s:state . '/undo//'
+let g:netrw_home = s:state

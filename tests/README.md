@@ -14,6 +14,8 @@ From the repository root:
 
 `make test` does the same thing.
 
+`./tests/run.sh --installer-only` runs just the syntax checks and the installer contract. It needs no recorded baseline, so CI uses it on Linux and macOS runners; the rest of the suite compares against baselines recorded on one machine.
+
 The suite launches real `zsh` and `bash` processes. It does not decide that a file is correct by reading it. Syntax checks are only the first step.
 
 ```text
@@ -47,6 +49,8 @@ Each line in the report is one area. A failure includes the reason and, where it
 | Tools | Completion, Starship, fzf, and syntax highlighting follow tty rules. Starship 1.26 exposes `prompt_starship_precmd`; an older `starship_precmd` name still counts. `GPG_TTY` is set only on a terminal |
 | Banner | Top-level interactive tty only. Truecolor, 256-color, and 16-color. Nested shells and scripts print nothing |
 | Performance | Median of repeated launches against the recorded baseline |
+| Launchctl | The published PATH is the managed list; a directory that only the parent process added is not published |
+| Installer | `install.sh` into an empty HOME links everything with 0 failures, leaves only `.zshenv` of the zsh files in `$HOME`, and a second run changes nothing and writes no new journal |
 | Isolation | The real launchctl stamp, completion dump, and gitconfig are unchanged |
 
 Bash is not the login shell on this machine. The suite still symlinks the repository's Bash entry points into a temporary home and starts that Bash. Zsh entry points are the ones installed in the real home.
@@ -99,10 +103,10 @@ maximum:    ...
 
 A sample fails only when the new median is greater than both:
 
-- baseline median × `DOTFILES_TEST_PERF_RATIO` (default `1.5`)
-- baseline median + `DOTFILES_TEST_PERF_SLACK_MS` (default `25`)
+- baseline median × `DOTFILES_TEST_PERF_RATIO` (default `1.3`)
+- baseline median + `DOTFILES_TEST_PERF_SLACK_MS` (default `10`)
 
-That is `max(baseline × ratio, baseline + slack)`. A few milliseconds of noise stays under the slack. A 50% slowdown does not.
+That is `max(baseline × ratio, baseline + slack)`. A few milliseconds of noise stays under the slack. A 30% slowdown does not.
 
 Timed commands:
 
@@ -121,8 +125,8 @@ Override the knobs without editing the suite:
 
 ```sh
 DOTFILES_TEST_ITERS=10 \
-DOTFILES_TEST_PERF_RATIO=1.5 \
-DOTFILES_TEST_PERF_SLACK_MS=25 \
+DOTFILES_TEST_PERF_RATIO=1.3 \
+DOTFILES_TEST_PERF_SLACK_MS=10 \
 ./tests/run.sh
 ```
 
@@ -149,7 +153,7 @@ Homebrew cannot be hidden on a machine where `/opt/homebrew/bin` exists: `path.s
 
 ## Isolation
 
-Every shell runs with a temporary `HOME`. The repository is linked as `~/.dotfiles`, and the shell entry points are symlinks into it, so startup resolves the real tree. Toolchain directories that contain no credentials are linked read-only (Java tools, Bun, Cargo, npm, .NET, Yarn, Oh My Zsh, mise, `~/.grok/bin` only). These are not linked: `~/.ssh`, `~/.gnupg`, `~/.aws`, `~/.config` as a whole, `~/.grok/auth.json`, Neovim's config, and `~/.zshrc.local`.
+Every shell runs with a temporary `HOME`. The repository is linked as `~/.dotfiles`, and the shell entry points are symlinks into it (`.zshenv` in the home itself, the other zsh files in `~/.config/zsh`, exactly as the installer lays them out), so startup resolves the real tree. Toolchain directories that contain no credentials are linked read-only (Java tools, Bun, Cargo, npm, .NET, Yarn, Oh My Zsh, mise). These are not linked: `~/.ssh`, `~/.gnupg`, `~/.aws`, `~/.config` as a whole, Neovim's config, and `~/.zshrc.local`.
 
 `~/.local/bin/launchctl` and `systemctl` are stand-ins. They append their arguments to a log and exit 0. They never call the real user domain.
 
@@ -172,7 +176,7 @@ Do not weaken an assertion to make a bad change pass. Decide whether the configu
 The hook is not installed automatically.
 
 ```sh
-ln -sfn ../../tests/hooks/pre-commit .git/hooks/pre-commit
+make hooks     # same as: ln -sfn ../../tests/hooks/pre-commit .git/hooks/pre-commit
 ```
 
 Remove it with `rm .git/hooks/pre-commit`. The hook runs the full suite and will block a commit when the contract fails.

@@ -208,16 +208,28 @@ df_section_repository() {
     for f in \
         shell/zsh/.zshenv shell/zsh/.zprofile shell/zsh/.zshrc shell/zsh/.zlogin shell/zsh/.zlogout \
         shell/bash/.bashrc shell/bash/.bash_profile shell/bash/.bash_env shell/bash/.bash_login \
-        shell/sh/.profile shell/lib/login.sh shell/lib/path.sh shell/lib/environment.sh \
+        shell/sh/.profile shell/lib/login.sh shell/lib/login/format.sh shell/lib/login/clock.sh shell/lib/login/extras.sh shell/lib/path.sh shell/lib/environment.sh \
         tests/run.sh tests/README.md tests/lib/probe.sh tests/lib/harness.sh tests/lib/sandbox.sh \
         tests/lib/invoke.sh tests/lib/baseline.sh tests/lib/cases.sh tests/lib/pty_run.py \
         tests/lib/banner.py tests/fixtures/bin/launchctl tests/fixtures/bin/systemctl \
-        tests/fixtures/bin/fail-tool tests/hooks/pre-commit
+        tests/fixtures/bin/fail-tool tests/hooks/pre-commit lib/links.sh Brewfile
     do
         if [ ! -f "$DF_ROOT/$f" ]; then
             df_fail "Missing $f"
         fi
     done
+    # Every row of the installer's link table must point at something that
+    # exists. A row whose source was deleted would otherwise only surface when
+    # someone next runs the installer.
+    local group src dest plat
+    while IFS='|' read -r group src dest plat; do
+        case $group in '' | '#'*) continue ;; esac
+        if [ ! -e "$DF_ROOT/$src" ]; then
+            df_fail "lib/links.sh lists a source that does not exist: $src"
+        fi
+    done <<EOF_TABLE
+$(. "$DF_ROOT/lib/links.sh" && df_link_table)
+EOF_TABLE
     df_section_end
 }
 
@@ -619,8 +631,8 @@ df_section_tools() {
     fzf=$(df_probe zsh_i cmd_fzf)
     if [ -n "$fzf" ] && [ "$fzf" != missing ]; then
         case $(df_probe zsh_i FZF_DEFAULT_OPTS) in
-            *fg:#cdd6f4*) ;;
-            *) df_fail "FZF_DEFAULT_OPTS lost the catppuccin marker" "contains fg:#cdd6f4" "$(df_probe zsh_i FZF_DEFAULT_OPTS)" ;;
+            *fg:#c0caf5*) ;;
+            *) df_fail "FZF_DEFAULT_OPTS lost the Tokyo Night marker" "contains fg:#c0caf5" "$(df_probe zsh_i FZF_DEFAULT_OPTS)" ;;
         esac
     fi
     fzf=$(df_probe zsh_i_tty cmd_fzf)
@@ -733,6 +745,21 @@ df_section_launchctl() {
     grep -q '^setenv PATH ' "$DF_WORK/lc.after-login1" || df_fail "first login did not setenv PATH"
     grep -q '^setenv EDITOR ' "$DF_WORK/lc.after-login1" || df_fail "first login did not setenv EDITOR"
     grep -q '^setenv LANG ' "$DF_WORK/lc.after-login1" || df_fail "first login did not setenv LANG"
+
+    # What GUI apps inherit is our managed PATH, never a directory that only
+    # this terminal's parent process happened to add (a tool's temporary shim
+    # directory, for instance).
+    sb_create
+    sb_env_defaults
+    SB_SHELL_BIN=$DF_ZSH
+    SB_EXTRA="PATH=/usr/bin:/bin:/usr/sbin:/sbin:$SB_ROOT/transient-shim"
+    df_capture lc_t pipe "$DF_ZSH" -l -i -c exit
+    df_pipe_ok lc_t "login with a transient directory on PATH"
+    if ! grep -q '^setenv PATH ' "$SB_LOG"; then
+        df_fail "login with a transient PATH entry did not setenv PATH"
+    elif grep '^setenv PATH ' "$SB_LOG" | grep -q 'transient-shim'; then
+        df_fail "launchctl PATH published an inherited, unmanaged directory" "no transient-shim" "$(grep '^setenv PATH ' "$SB_LOG")"
+    fi
     sb_destroy
     df_section_end
 }
@@ -888,6 +915,71 @@ df_section_perf() {
     df_section_end
 }
 
+# The installer is a contract too: into an empty HOME it links everything and
+# reports no failure, and running it again changes nothing at all.
+df_installer_run() {
+    # $1 = throwaway HOME. DOTFILES_CANONICAL_HOME lets the repo under test
+    # stand in for ~/.dotfiles, so nothing here touches the real home.
+    env -i HOME="$1" PATH=/usr/bin:/bin:/usr/sbin:/sbin TERM=dumb LANG=en_US.UTF-8 \
+        DOTFILES_CANONICAL_HOME="$DF_ROOT" \
+        sh "$DF_ROOT/install.sh" --yes --skip-deps zsh
+}
+
+# Everything an install can change in HOME, except the installer's own log
+# directory: file list, symlink targets, file checksums.
+df_installer_snapshot() {
+    (
+        cd "$1" || exit 1
+        find . -path ./.local/state/dotfiles -prune -o -print | LC_ALL=C sort
+        find . -path ./.local/state/dotfiles -prune -o -type l -exec sh -c 'printf "%s -> %s\n" "$1" "$(readlink "$1")"' _ {} \; | LC_ALL=C sort
+        find . -path ./.local/state/dotfiles -prune -o -type f -exec cksum {} \; | LC_ALL=C sort
+    )
+}
+
+df_section_installer() {
+    local home out first second journals_before journals_after stray
+    df_section_begin "Installer idempotency"
+    home=$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-install.XXXXXX")
+    out=$DF_WORK/installer.out
+
+    if ! df_installer_run "$home" > "$out" 2>&1; then
+        df_fail "first install into an empty HOME failed:
+$(tail -n 15 "$out")"
+        rm -rf "$home"
+        df_section_end
+        return
+    fi
+    grep -q ', 0 failed' "$out" || df_fail "first install did not report 0 failed links"
+    [ -L "$home/.zshenv" ] || df_fail "first install did not link ~/.zshenv"
+    [ -L "$home/.config/zsh/.zshrc" ] || df_fail "first install did not link ~/.config/zsh/.zshrc"
+    # XDG: the only dotfile a zsh install may put in $HOME is .zshenv (and
+    # the installer's own backup directory).
+    stray=$(ls -A "$home" | grep -vE '^(\.zshenv|\.config|\.cache|\.local|\.dotfiles_backups|Library)$' || true)
+    [ -z "$stray" ] || df_fail "install left non-XDG entries in HOME: $(printf '%s' "$stray" | tr '\n' ' ')"
+
+    first=$DF_WORK/installer.snap1
+    second=$DF_WORK/installer.snap2
+    df_installer_snapshot "$home" > "$first"
+    journals_before=$(ls "$home/.local/state/dotfiles" | grep -c '^install.journal' || true)
+
+    if ! df_installer_run "$home" > "$out" 2>&1; then
+        df_fail "second install failed:
+$(tail -n 15 "$out")"
+    fi
+    df_installer_snapshot "$home" > "$second"
+    journals_after=$(ls "$home/.local/state/dotfiles" | grep -c '^install.journal' || true)
+
+    grep -q '0 created' "$out" || df_fail "second install created something: $(grep 'Links:' "$out")"
+    if ! diff -q "$first" "$second" > /dev/null; then
+        df_fail "second install changed HOME:
+$(diff -u "$first" "$second" | head -n 30)"
+    fi
+    df_expect "$journals_after" "$journals_before" "second install left no new journal"
+
+    rm -rf "$home"
+    df_section_end
+}
+
 df_section_isolation() {
     local extra missing
     df_section_begin "Sandbox isolation"
@@ -923,6 +1015,7 @@ df_safety_digests() {
             df_digest "$f"
         done
         df_digest "$HOME/.gitconfig"
+        df_digest "$HOME/.config/git/config"
     } > "$1"
 }
 

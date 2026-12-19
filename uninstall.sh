@@ -29,6 +29,7 @@ export DOTFILES_ROOT
 . "${DOTFILES_ROOT}/lib/detect.sh"
 . "${DOTFILES_ROOT}/lib/rollback.sh"
 . "${DOTFILES_ROOT}/lib/symlink.sh"
+. "${DOTFILES_ROOT}/lib/links.sh"
 . "${DOTFILES_ROOT}/lib/managed.sh"
 
 KEEP_BACKUPS=0
@@ -75,41 +76,11 @@ parse_args() {
     done
 }
 
-# Known home paths the installer may manage.
-DF_KNOWN_LINKS="
-$HOME/.zshenv
-$HOME/.zprofile
-$HOME/.zshrc
-$HOME/.zlogin
-$HOME/.zlogout
-$HOME/.zaliases
-$HOME/.zfunctions
-$HOME/.bash_env
-$HOME/.bash_profile
-$HOME/.bashrc
-$HOME/.bash_login
-$HOME/.bash_logout
-$HOME/.profile
-$HOME/.gitconfig
-$HOME/.gitignore_global
-$HOME/.vimrc
-$HOME/.config/starship.toml
-$HOME/.config/alacritty
-$HOME/.config/eza
-$HOME/.config/tmux/tmux.conf
-$HOME/.config/zellij
-$HOME/.config/waybar
-$HOME/.grok/config.toml
+# Known home paths the installer may manage: every destination in the link
+# table, plus links earlier versions made that the table no longer lists.
+DF_KNOWN_LINKS="$(df_link_all_dests)
 $HOME/.config/nvim/colors/sabre.lua
-$HOME/.config/nvim/colors/green-phosphor.lua
-$HOME/.config/nvim/lua/config/options.lua
-$HOME/.config/nvim/lua/plugins/harpoon.lua
-$HOME/.config/nvim/lua/plugins/refactoring.lua
-$HOME/.config/nvim/lua/plugins/snacks-animated-scrolling-off.lua
-$HOME/.config/nvim/lua/plugins/statusline.lua
-$HOME/.config/nvim/lua/plugins/theme.lua
-$HOME/.config/nvim/plugin/after/transparency.lua
-"
+$HOME/.config/nvim/lua/plugins/coloscheme.lua"
 
 df_uninstall_symlinks() {
     log_step "Removing managed symlinks"

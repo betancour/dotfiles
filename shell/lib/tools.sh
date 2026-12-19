@@ -1,4 +1,8 @@
 # tools.sh — shared tool environment (shell-agnostic parts)
+#
+# Loaded by: zsh/modules/tools.zsh, bash/modules/tools.bash, sh/.profile
+# Needs:     platform.sh
+#
 # Shell-specific init (zoxide/fzf/mise shell hooks) lives in bash|zsh modules.
 
 [ -n "${DOTFILES_TOOLS_LOADED:-}" ] && return 0
@@ -7,8 +11,10 @@ DOTFILES_TOOLS_LOADED=1
 . "${DOTFILES_LIB_DIR}/platform.sh"
 
 # Source a generated init script, regenerating when the binary is newer.
-# Usage: _dotfiles_eval_cached <cache-key> <cmd> [args...]
+# Usage: [_DF_EVAL_SED=<sed expression>] _dotfiles_eval_cached <cache-key> <cmd> [args...]
 # Example: _dotfiles_eval_cached zoxide_init zoxide init zsh
+# _DF_EVAL_SED, when set, post-processes the generated script once, at cache
+# time, so a fix-up costs nothing on later startups.
 _dotfiles_eval_cached() {
     _df_key=$1
     shift
@@ -26,7 +32,7 @@ _dotfiles_eval_cached() {
         return 0
     fi
     mkdir -p "$_df_cache_dir" 2>/dev/null || true
-    if "$@" >"$_df_cache" 2>/dev/null && [ -s "$_df_cache" ]; then
+    if "$@" 2>/dev/null | sed -e "${_DF_EVAL_SED:-}" >"$_df_cache" && [ -s "$_df_cache" ]; then
         # shellcheck source=/dev/null
         . "$_df_cache"
         unset _df_key _df_bin _df_cache_dir _df_cache
@@ -47,7 +53,8 @@ if command -v fzf >/dev/null 2>&1; then
         export FZF_DEFAULT_COMMAND="rg --files --hidden --follow --glob '!.git/*'"
     fi
     [ -n "${FZF_DEFAULT_COMMAND:-}" ] && export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
-    export FZF_DEFAULT_OPTS='--color=fg:#cdd6f4,bg:#1e1e2e,hl:#f38ba8,fg+:#cdd6f4,bg+:#313244,hl+:#f38ba8,info:#89b4fa,prompt:#cba6f7,pointer:#f5c2e7,marker:#a6e3a1,spinner:#f5c2e7,header:#89b4fa,border:#585b70'
+    # Tokyo Night, same palette as starship / tmux / alacritty.
+    export FZF_DEFAULT_OPTS='--color=fg:#c0caf5,bg:#1a1b26,hl:#bb9af7,fg+:#c0caf5,bg+:#292e42,hl+:#7dcfff,info:#7aa2f7,prompt:#7dcfff,pointer:#7dcfff,marker:#9ece6a,spinner:#9ece6a,header:#565f89,border:#414868'
 fi
 
 # lesspipe for binary-friendly less

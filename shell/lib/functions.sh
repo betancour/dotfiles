@@ -1,4 +1,8 @@
 # functions.sh — shared shell functions (Bash/Zsh common dialect)
+#
+# Loaded by: shell/.zfunctions, which .zshrc and .bashrc source
+# Needs:     platform.sh (is_macos / is_linux)
+#
 # Keep this focused: utilities used often, not a kitchen-sink library.
 
 if [ -n "${DOTFILES_FUNCTIONS_LOADED:-}" ]; then
@@ -237,7 +241,8 @@ help() {
         builtin help "$@"
         return
     fi
-    cat <<'EOF'
+    # `command` skips the cat -> bat alias; help must work even if bat is broken.
+    command cat <<'EOF'
 Custom shell functions:
   Directory  mkcd  up  cdf  extract
   Files      findfile  finddir  fsize  backup

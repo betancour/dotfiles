@@ -1,4 +1,7 @@
 # keybindings.bash — Readline key bindings
+#
+# Loaded by: .bashrc, after completion.bash
+# Needs:     nothing
 
 bind '"\e[A": history-search-backward'
 bind '"\e[B": history-search-forward'

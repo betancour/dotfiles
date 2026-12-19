@@ -1,4 +1,7 @@
 # tools.bash — Bash-specific tool hooks (shared setup in lib/tools.sh)
+#
+# Loaded by: .bashrc, last module
+# Needs:     lib/tools.sh
 
 . "${DOTFILES_LIB_DIR}/tools.sh"
 

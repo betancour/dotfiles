@@ -3,16 +3,19 @@
 
 df_usage() {
     cat <<'EOF'
-Usage: ./tests/run.sh [--update-baseline]
+Usage: ./tests/run.sh [--update-baseline | --installer-only]
 
   ./tests/run.sh                 run the contract; never writes baselines
   ./tests/run.sh --update-baseline
                                  record the current shells, then run the contract
+  ./tests/run.sh --installer-only
+                                 syntax checks and the installer contract only. It
+                                 needs no baseline, so it also works on a CI runner
 
 Environment:
   DOTFILES_TEST_ITERS            timing iterations (default 10)
-  DOTFILES_TEST_PERF_RATIO       median regression ratio (default 1.5)
-  DOTFILES_TEST_PERF_SLACK_MS    absolute median slack in milliseconds (default 25)
+  DOTFILES_TEST_PERF_RATIO       median regression ratio (default 1.3)
+  DOTFILES_TEST_PERF_SLACK_MS    absolute median slack in milliseconds (default 10)
 
 A timing fails only when the new median exceeds both the ratio and the slack.
 EOF

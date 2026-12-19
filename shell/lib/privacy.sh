@@ -1,4 +1,7 @@
 # privacy.sh — privacy defaults and feature flags
+#
+# Loaded by: environment.sh, login.sh
+# Needs:     nothing
 
 [ -n "${DOTFILES_PRIVACY_LOADED:-}" ] && return 0
 DOTFILES_PRIVACY_LOADED=1
@@ -17,7 +20,7 @@ DOTFILES_PRIVACY_LOADED=1
 
 # Load the full Oh My Zsh framework (slow: second compinit, upgrade check).
 # Default 0: standalone autosuggestions + syntax-highlighting only.
-# Enable from ~/.zshenv.local or ~/.zprofile.local (must be set before .zshrc):
+# Enable from ~/.config/zsh/.zshenv.local or .zprofile.local (must be set before .zshrc):
 #   export DOTFILES_USE_OMZ=1
 : "${DOTFILES_USE_OMZ:=0}"
 

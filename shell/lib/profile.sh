@@ -1,4 +1,8 @@
 # profile.sh — shared login-profile setup (sourced by .bash_profile / .zprofile)
+#
+# Loaded by: .zprofile, .bash_profile (login shells only)
+# Needs:     platform.sh, path.sh, ssh-agent.sh
+#
 # Shell-specific bits (completion fpath, terminal rc names) stay in thin modules.
 
 [ -n "${DOTFILES_PROFILE_LOADED:-}" ] && return 0
@@ -84,14 +88,14 @@ if is_macos; then
     if command -v launchctl >/dev/null 2>&1; then
         _df_launch_dir="${XDG_STATE_HOME:-$HOME/.local/state}/shell"
         _df_launch_stamp="${_df_launch_dir}/launchctl.stamp"
-        _df_sig="PATH=${PATH}
+        _df_sig="PATH=${DOTFILES_PATH_PUBLISH:-$PATH}
 EDITOR=${EDITOR-}
 LANG=${LANG-}"
         _df_cur=
         [ -r "$_df_launch_stamp" ] && _df_cur=$(< "$_df_launch_stamp")
         if [ "$_df_cur" != "$_df_sig" ]; then
             [ -d "$_df_launch_dir" ] || mkdir -p "$_df_launch_dir"
-            launchctl setenv PATH "$PATH" 2>/dev/null || true
+            launchctl setenv PATH "${DOTFILES_PATH_PUBLISH:-$PATH}" 2>/dev/null || true
             launchctl setenv EDITOR "${EDITOR:-}" 2>/dev/null || true
             launchctl setenv LANG "${LANG:-}" 2>/dev/null || true
             _df_umask=$(umask)
@@ -104,11 +108,13 @@ LANG=${LANG-}"
     fi
 elif is_linux; then
     if command -v systemctl >/dev/null 2>&1; then
-        systemctl --user import-environment PATH EDITOR LANG 2>/dev/null || true
+        PATH="${DOTFILES_PATH_PUBLISH:-$PATH}" \
+            systemctl --user import-environment PATH EDITOR LANG 2>/dev/null || true
     fi
 fi
 
 # Session identity for logout/cleanup. login.sh's ensure is a no-op once set.
+# shellcheck disable=SC2154  # _df_now_* are set by dotfiles_now (platform.sh)
 if dotfiles_now; then
     export DOTFILES_LOGIN_TIME=$_df_now_clock
     export DOTFILES_LOGIN_EPOCH=$_df_now_epoch

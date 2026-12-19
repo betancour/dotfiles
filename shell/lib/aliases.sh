@@ -1,4 +1,8 @@
 # aliases.sh — shared aliases with smart fallbacks
+#
+# Loaded by: shell/.zaliases, which .zshrc and .bashrc source
+# Needs:     platform.sh
+#
 # Compatible with both Bash and Zsh. Prefer existence checks over OS forks.
 
 if [ -n "${DOTFILES_ALIASES_LOADED:-}" ]; then
@@ -128,9 +132,6 @@ if command -v zellij >/dev/null 2>&1; then
     alias zls='zellij list-sessions'
     alias za='zellij attach'
     alias znew='zellij --session'
-    if [ -f "${DOTFILES_DIR}/scripts/cleanup-zellij.sh" ]; then
-        alias zclean="${DOTFILES_DIR}/scripts/cleanup-zellij.sh --clean"
-    fi
 fi
 
 # Prefer Homebrew OpenSSH on Apple Silicon when present

@@ -1,4 +1,7 @@
 # platform.sh — OS detection (single evaluation, no forks after first call)
+#
+# Loaded by: almost every other lib module
+# Needs:     nothing (OS flags are computed once here)
 
 [ -n "${DOTFILES_PLATFORM_LOADED:-}" ] && return 0
 DOTFILES_PLATFORM_LOADED=1
