@@ -128,9 +128,6 @@ if command -v zellij >/dev/null 2>&1; then
     alias zls='zellij list-sessions'
     alias za='zellij attach'
     alias znew='zellij --session'
-    if [ -f "${DOTFILES_DIR}/scripts/cleanup-zellij.sh" ]; then
-        alias zclean="${DOTFILES_DIR}/scripts/cleanup-zellij.sh --clean"
-    fi
 fi
 
 # Prefer Homebrew OpenSSH on Apple Silicon when present
